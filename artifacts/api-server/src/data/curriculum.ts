@@ -64,7 +64,7 @@ export const curriculum: Section[] = [
             description: "Understand the critical difference between copy that sells and content that informs — and why this distinction shapes every word you write.",
             order: 1,
             xpReward: 20,
-            videoUrls: ["https://www.youtube.com/watch?v=A3Rkn1K_lVg"],
+            videoUrls: ["https://www.youtube.com/watch?v=pF8Fl7D2xMk"],
             keyConcepts: [
               "Copywriting = salesmanship in print (Claude Hopkins)",
               "Content educates/entertains; copy drives a specific action",
@@ -107,7 +107,7 @@ export const curriculum: Section[] = [
             description: "Adopt the research-first, reader-obsessed mindset that separates 6-figure copywriters from amateurs.",
             order: 2,
             xpReward: 20,
-            videoUrls: ["https://www.youtube.com/watch?v=FKJNKRta_mY"],
+            videoUrls: ["https://www.youtube.com/watch?v=aNOY6HFxc9o"],
             keyConcepts: [
               "Research is 80% of the job — writing is just 20%",
               "You are not the audience — your opinions don't matter",
@@ -157,7 +157,7 @@ export const curriculum: Section[] = [
             description: "Why people buy emotionally and justify logically — and how to use this to write more persuasive copy.",
             order: 1,
             xpReward: 25,
-            videoUrls: ["https://www.youtube.com/watch?v=h1HxFGOEcgo"],
+            videoUrls: ["https://www.youtube.com/watch?v=4RisJHYwFJU"],
             keyConcepts: [
               "95% of purchase decisions are made subconsciously (Harvard Business School)",
               "People buy to feel something: hope, status, safety, belonging, excitement",
@@ -193,7 +193,7 @@ export const curriculum: Section[] = [
             description: "Apply the most scientifically validated persuasion principles in your copy — used by every top copywriter.",
             order: 2,
             xpReward: 30,
-            videoUrls: ["https://www.youtube.com/watch?v=cFdCzN7RYbw"],
+            videoUrls: ["https://www.youtube.com/watch?v=tuMJl3I5laY"],
             keyConcepts: [
               "Reciprocity: give first, ask second — free value builds obligation",
               "Commitment & Consistency: small yeses lead to bigger yeses",
@@ -259,7 +259,7 @@ export const curriculum: Section[] = [
             description: "Go beyond demographics — understand the deep psychographic profile of your ideal buyer.",
             order: 1,
             xpReward: 25,
-            videoUrls: ["https://www.youtube.com/watch?v=kIYiSBxp3dg"],
+            videoUrls: ["https://www.youtube.com/watch?v=LdhWnTPUUq8"],
             keyConcepts: [
               "Demographics = who they are; Psychographics = why they buy",
               "The 5 levels of awareness (Eugene Schwartz): Unaware → Most Aware",
@@ -305,7 +305,7 @@ export const curriculum: Section[] = [
             description: "Find the exact words your customers use — and use them verbatim in your copy for instant resonance.",
             order: 2,
             xpReward: 30,
-            videoUrls: ["https://www.youtube.com/watch?v=bTRntLINmtQ"],
+            videoUrls: ["https://www.youtube.com/watch?v=_22OXa4LD60"],
             keyConcepts: [
               "Amazon reviews are the world's largest free copywriting research database",
               "1-star reviews reveal frustrations; 5-star reviews reveal desired outcomes",
@@ -348,7 +348,7 @@ export const curriculum: Section[] = [
             description: "Identify the one thing that makes your product different — and lead every piece of copy with it.",
             order: 1,
             xpReward: 35,
-            videoUrls: ["https://www.youtube.com/watch?v=xyLdVT6BFYM"],
+            videoUrls: ["https://www.youtube.com/watch?v=861yIbeJJsE"],
             keyConcepts: [
               "The Unique Mechanism is WHY your solution works (not just what it does)",
               "It creates a new category — so you can't be compared to competitors",
@@ -403,7 +403,7 @@ export const curriculum: Section[] = [
             description: "Master the 100-year-old formula that still drives more sales than any other structure.",
             order: 1,
             xpReward: 30,
-            videoUrls: ["https://www.youtube.com/watch?v=HKWKK7fQN74"],
+            videoUrls: ["https://www.youtube.com/watch?v=flgSOV9bW4k"],
             keyConcepts: [
               "Attention: stop them with a headline or hook",
               "Interest: tell them something relevant to their life",
@@ -444,7 +444,7 @@ export const curriculum: Section[] = [
             description: "Problem, Agitate, Solution — the formula that works everywhere, from 50-word ads to 5,000-word sales letters.",
             order: 2,
             xpReward: 30,
-            videoUrls: ["https://www.youtube.com/watch?v=j7xNOCrr5WY"],
+            videoUrls: ["https://www.youtube.com/watch?v=lb5B9qzFqMo"],
             keyConcepts: [
               "Problem: name the pain the reader already feels",
               "Agitate: pour salt in the wound — make the pain vivid and urgent",
@@ -485,7 +485,7 @@ export const curriculum: Section[] = [
             description: "Expand your formula toolkit with 5 more proven structures for different copy challenges.",
             order: 3,
             xpReward: 35,
-            videoUrls: ["https://www.youtube.com/watch?v=AqsKjMWFNjs"],
+            videoUrls: ["https://www.youtube.com/watch?v=2fC3BZKzzMY"],
             keyConcepts: [
               "4 P's: Picture, Promise, Prove, Push",
               "FAB: Features, Advantages, Benefits — always end on the benefit",
@@ -547,7 +547,7 @@ export const curriculum: Section[] = [
             description: "Understand what makes headlines irresistible — the formulas, psychology, and testing methods used by legends.",
             order: 1,
             xpReward: 35,
-            videoUrls: ["https://www.youtube.com/watch?v=rKat8bKzE7U"],
+            videoUrls: ["https://www.youtube.com/watch?v=sdoj1TVbAJY"],
             keyConcepts: [
               "80% of people read the headline; only 20% read the body (David Ogilvy)",
               "The 4 U's: Useful, Urgent, Unique, Ultra-specific",
@@ -595,7 +595,7 @@ export const curriculum: Section[] = [
             description: "Write the first 1-2 sentences that stop the scroll on any social platform or ad — the modern headline.",
             order: 2,
             xpReward: 35,
-            videoUrls: ["https://www.youtube.com/watch?v=5MKV-oQoB5Y"],
+            videoUrls: ["https://www.youtube.com/watch?v=AfBXFAzyTrw"],
             keyConcepts: [
               "You have 1.7 seconds to earn attention on social media",
               "The hook IS the ad — most people never read further",
@@ -663,7 +663,7 @@ export const curriculum: Section[] = [
             description: "Make every sentence pull the reader to the next — the secret to copy that never loses momentum.",
             order: 1,
             xpReward: 35,
-            videoUrls: ["https://www.youtube.com/watch?v=Dm9bpBOSgCM"],
+            videoUrls: ["https://www.youtube.com/watch?v=XV3DYwgPBfk"],
             keyConcepts: [
               "Joseph Sugarman: 'Your first sentence's job is to get them to read the second sentence'",
               "Short sentences create rhythm and momentum",
@@ -709,7 +709,7 @@ export const curriculum: Section[] = [
             description: "Master the 'fascination bullets' technique that Gary Halbert and Gary Bencivenga used to sell millions.",
             order: 2,
             xpReward: 30,
-            videoUrls: ["https://www.youtube.com/watch?v=eCEjCr-d_xQ"],
+            videoUrls: ["https://www.youtube.com/watch?v=eq6adAKY7xM"],
             keyConcepts: [
               "Bullets are mini-headlines — each one must stand alone",
               "The 'secret' bullet: 'The little-known trick that...' creates massive curiosity",
@@ -752,7 +752,7 @@ export const curriculum: Section[] = [
             description: "Learn why stories sell better than facts, and the exact structure to make your stories irresistible.",
             order: 1,
             xpReward: 35,
-            videoUrls: ["https://www.youtube.com/watch?v=Nj-hsfd7sHc"],
+            videoUrls: ["https://www.youtube.com/watch?v=TaLkf486KRg"],
             keyConcepts: [
               "Stories bypass the analytical, skeptical brain",
               "The customer is always the hero — your product is the guide (the Yoda)",
@@ -814,7 +814,7 @@ export const curriculum: Section[] = [
             description: "Master the art of the subject line — the one variable that determines whether your email lives or dies.",
             order: 1,
             xpReward: 40,
-            videoUrls: ["https://www.youtube.com/watch?v=HxEHOSZcNLM"],
+            videoUrls: ["https://www.youtube.com/watch?v=3JyfOzhFMnw"],
             keyConcepts: [
               "Subject line = headline for your inbox — its only job is to get the email opened",
               "Curiosity gap subject lines: 'I made a mistake...' outperforms 'Our latest update'",
@@ -861,7 +861,7 @@ export const curriculum: Section[] = [
             description: "Structure every email with a clear job, a compelling story, and a single powerful CTA.",
             order: 2,
             xpReward: 40,
-            videoUrls: ["https://www.youtube.com/watch?v=2jv0MXPD4Xg"],
+            videoUrls: ["https://www.youtube.com/watch?v=y-5MgV4YrzE"],
             keyConcepts: [
               "Every email has exactly one job and one CTA — multiple CTAs kill conversion",
               "Plain text emails often outperform HTML (more personal, less promotional)",
@@ -916,7 +916,7 @@ export const curriculum: Section[] = [
             description: "The most valuable email sequence you'll ever write — the first 5-7 emails that turn strangers into fans.",
             order: 1,
             xpReward: 45,
-            videoUrls: ["https://www.youtube.com/watch?v=gbWKABCHp9M"],
+            videoUrls: ["https://www.youtube.com/watch?v=i2IdUpyu53w"],
             keyConcepts: [
               "Subscribers are most engaged in the first 48 hours — strike immediately",
               "Email 1: Deliver the promise + set expectations",
@@ -972,7 +972,7 @@ export const curriculum: Section[] = [
             description: "Master the hero section — the 5 elements above the fold that determine if visitors stay or bounce.",
             order: 1,
             xpReward: 45,
-            videoUrls: ["https://www.youtube.com/watch?v=gD_3GdnNKmo"],
+            videoUrls: ["https://www.youtube.com/watch?v=_xo8LLa2JUY"],
             keyConcepts: [
               "Above the fold = everything visible without scrolling",
               "5 elements: Headline, Subheadline, Hero image/video, CTA button, Trust indicator",
@@ -1013,7 +1013,7 @@ export const curriculum: Section[] = [
             description: "Systematically dismantle every reason a visitor might not buy — and prove your claims with evidence.",
             order: 2,
             xpReward: 45,
-            videoUrls: ["https://www.youtube.com/watch?v=rOanUGGBCnk"],
+            videoUrls: ["https://www.youtube.com/watch?v=iuGXh9I3EsQ"],
             keyConcepts: [
               "Every visitor has objections — address them before they ask",
               "The 5 core objections: Price, Time, Trust, Need, Skepticism",
@@ -1057,7 +1057,7 @@ export const curriculum: Section[] = [
             description: "Map the complete structure of a $1M sales letter — every section, its purpose, and how to write it.",
             order: 1,
             xpReward: 60,
-            videoUrls: ["https://www.youtube.com/watch?v=nRaChSuMxuc"],
+            videoUrls: ["https://www.youtube.com/watch?v=s2w0_OF-tgQ"],
             keyConcepts: [
               "Long-form works because it answers every objection before the buy button",
               "Structure: Headline → Hook Story → Problem → Solution → Proof → Offer → Guarantee → CTA → Urgency",
@@ -1112,7 +1112,7 @@ export const curriculum: Section[] = [
             description: "Break down every element of a Facebook/Instagram ad and learn what separates a $0.50 CPC from a $5.00 CPC.",
             order: 1,
             xpReward: 45,
-            videoUrls: ["https://www.youtube.com/watch?v=Uy2vHBuZIrA"],
+            videoUrls: ["https://www.youtube.com/watch?v=NvOaoP_OuvE"],
             keyConcepts: [
               "Ad structure: Hook (line 1) → Story/Context → Bridge → CTA",
               "The first line must earn the 'See More' click — it's your second headline",
@@ -1146,7 +1146,7 @@ export const curriculum: Section[] = [
             description: "Write video scripts and captions that convert on short-form video platforms.",
             order: 2,
             xpReward: 40,
-            videoUrls: ["https://www.youtube.com/watch?v=9u7mYFZFHdQ"],
+            videoUrls: ["https://www.youtube.com/watch?v=LP3wCH9R8JY"],
             keyConcepts: [
               "Hook in the first 2 seconds or they're gone — visual AND spoken hook must align",
               "TikTok/Reels scripts: Hook (0-3s) → Problem (3-10s) → Solution (10-20s) → CTA (20-30s)",
@@ -1189,7 +1189,7 @@ export const curriculum: Section[] = [
             description: "Write ads for buyers who are actively searching — understand intent, keywords, and the character limits that force precision.",
             order: 1,
             xpReward: 40,
-            videoUrls: ["https://www.youtube.com/watch?v=v8kpxmL-o_A"],
+            videoUrls: ["https://www.youtube.com/watch?v=d08PJwEx95s"],
             keyConcepts: [
               "Search intent: informational vs. navigational vs. transactional — target transactional",
               "Character limits demand precision: headline 30 chars, description 90 chars",
@@ -1245,7 +1245,7 @@ export const curriculum: Section[] = [
             description: "Learn why the offer often matters more than the copy — and how to build one that sells itself.",
             order: 1,
             xpReward: 50,
-            videoUrls: ["https://www.youtube.com/watch?v=BO3gSWQiDqQ"],
+            videoUrls: ["https://www.youtube.com/watch?v=kLfhRkwsjnw"],
             keyConcepts: [
               "The offer = what they get + what they pay + the terms",
               "Value stack: list every deliverable with its perceived dollar value",
@@ -1292,7 +1292,7 @@ export const curriculum: Section[] = [
             description: "Write calls-to-action that remove friction, create urgency, and make clicking feel inevitable.",
             order: 2,
             xpReward: 40,
-            videoUrls: ["https://www.youtube.com/watch?v=L4Xkq2a7Ml4"],
+            videoUrls: ["https://www.youtube.com/watch?v=iMC2xRAUiXA"],
             keyConcepts: [
               "CTA placement: above the fold, after proof, and at the bottom — never just once",
               "First-person CTAs outperform second-person: 'Start My Free Trial' vs. 'Start Your Free Trial'",
@@ -1347,7 +1347,7 @@ export const curriculum: Section[] = [
             description: "Robert Cialdini's advanced concept — set the mental context before your message lands, and double its power.",
             order: 1,
             xpReward: 55,
-            videoUrls: ["https://www.youtube.com/watch?v=vEBtTmMtPvE"],
+            videoUrls: ["https://www.youtube.com/watch?v=YPlXRRi07-o"],
             keyConcepts: [
               "Pre-Suasion: what people think about before your message shapes how they receive it",
               "Anchoring: the first number mentioned becomes the reference point for all future numbers",
@@ -1381,7 +1381,7 @@ export const curriculum: Section[] = [
             description: "Write copy built around a single, powerful idea that makes everything else in the market feel obsolete.",
             order: 2,
             xpReward: 60,
-            videoUrls: ["https://www.youtube.com/watch?v=Oa_Rf2OvWoI"],
+            videoUrls: ["https://www.youtube.com/watch?v=bvjJiGlR-PY"],
             keyConcepts: [
               "The Big Idea: one powerful, counterintuitive insight that reframes everything",
               "Positioning = owning a concept in the reader's mind that no competitor occupies",
@@ -1424,7 +1424,7 @@ export const curriculum: Section[] = [
             description: "How to niche down, build a portfolio, and position yourself as the expert clients pay premium rates for.",
             order: 1,
             xpReward: 50,
-            videoUrls: ["https://www.youtube.com/watch?v=HNaHtYfCOw8"],
+            videoUrls: ["https://www.youtube.com/watch?v=cAYPgxRAiA0"],
             keyConcepts: [
               "Generalists compete on price; specialists command 3-10x more",
               "Pick 1 niche + 1 format: 'I write email sequences for SaaS companies'",
@@ -1458,7 +1458,7 @@ export const curriculum: Section[] = [
             description: "Think like a data-driven direct response writer — test, measure, and systematically improve your conversion rates.",
             order: 2,
             xpReward: 55,
-            videoUrls: ["https://www.youtube.com/watch?v=JUoVNGHmAcg"],
+            videoUrls: ["https://www.youtube.com/watch?v=Cd6_9JxJs3Q"],
             keyConcepts: [
               "A/B test one variable at a time — never change headline AND CTA simultaneously",
               "Headlines have the highest leverage — test them first, always",

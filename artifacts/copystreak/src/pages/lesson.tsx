@@ -20,6 +20,29 @@ import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, CheckCircle2, PlayCircle, BookOpen, PenTool, Sparkles, Save, Trophy, AlertTriangle } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 
+function toEmbedUrl(url: string): string {
+  try {
+    const u = new URL(url);
+    // Playlist: youtube.com/playlist?list=...
+    if (u.hostname.includes("youtube.com") && u.searchParams.has("list") && !u.searchParams.has("v")) {
+      return `https://www.youtube.com/embed/videoseries?list=${u.searchParams.get("list")}`;
+    }
+    // Watch URL: youtube.com/watch?v=...
+    if (u.hostname.includes("youtube.com") && u.searchParams.has("v")) {
+      const v = u.searchParams.get("v");
+      const t = u.searchParams.get("t");
+      return `https://www.youtube.com/embed/${v}${t ? `?start=${t}` : ""}`;
+    }
+    // Short URL: youtu.be/ID
+    if (u.hostname === "youtu.be") {
+      return `https://www.youtube.com/embed${u.pathname}`;
+    }
+    return url;
+  } catch {
+    return url;
+  }
+}
+
 export default function LessonDetail() {
   const { id } = useParams<{ id: string }>();
   const [, setLocation] = useLocation();
@@ -169,12 +192,14 @@ export default function LessonDetail() {
         <TabsContent value="learn" className="space-y-8 mt-0">
           {lesson.videoUrls && lesson.videoUrls.length > 0 && (
             <Card className="overflow-hidden border-primary/20 shadow-md">
-              <div className="aspect-video bg-black flex items-center justify-center">
-                {/* Simulated video embed */}
-                <div className="text-center text-white/50 p-8">
-                  <PlayCircle className="h-16 w-16 mx-auto mb-4 opacity-50" />
-                  <p>Video Embed: {lesson.videoUrls[0]}</p>
-                </div>
+              <div className="aspect-video bg-black">
+                <iframe
+                  src={toEmbedUrl(lesson.videoUrls[0])}
+                  title={lesson.title}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                  className="w-full h-full"
+                />
               </div>
             </Card>
           )}
