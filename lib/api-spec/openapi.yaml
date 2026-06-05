@@ -1,22 +1,33 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: CopyStreak API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: progress
+    description: User progress, streaks, XP, and levels
+  - name: lessons
+    description: Curriculum sections, units, and lessons
+  - name: portfolio
+    description: Portfolio pieces and swipe file
+  - name: feedback
+    description: AI feedback on written copy
+  - name: skills
+    description: Skill mastery tracking
+  - name: dashboard
+    description: Dashboard summary and analytics
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +35,378 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /progress:
+    get:
+      operationId: getProgress
+      tags: [progress]
+      summary: Get current user progress
+      responses:
+        "200":
+          description: User progress
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProgress"
+    patch:
+      operationId: updateProgress
+      tags: [progress]
+      summary: Update user progress (XP, streak, level)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProgressUpdate"
+      responses:
+        "200":
+          description: Updated progress
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProgress"
+
+  /progress/streak:
+    post:
+      operationId: recordActivity
+      tags: [progress]
+      summary: Record a daily activity to maintain streak
+      responses:
+        "200":
+          description: Updated streak info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProgress"
+
+  /curriculum:
+    get:
+      operationId: getCurriculum
+      tags: [lessons]
+      summary: Get full curriculum with sections and units
+      responses:
+        "200":
+          description: Full curriculum tree
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Section"
+
+  /lessons:
+    get:
+      operationId: listLessons
+      tags: [lessons]
+      summary: List all lessons (optionally filter by unit)
+      parameters:
+        - name: unitId
+          in: query
+          schema:
+            type: string
+        - name: sectionId
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of lessons
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Lesson"
+
+  /lessons/{id}:
+    get:
+      operationId: getLesson
+      tags: [lessons]
+      summary: Get a single lesson with full content
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Lesson detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lesson"
+        "404":
+          description: Not found
+
+  /lessons/{id}/complete:
+    post:
+      operationId: completeLesson
+      tags: [lessons]
+      summary: Mark a lesson as completed and award XP
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LessonCompletion"
+      responses:
+        "200":
+          description: Completion result with XP awarded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompletionResult"
+
+  /lessons/{id}/quiz-submit:
+    post:
+      operationId: submitQuiz
+      tags: [lessons]
+      summary: Submit quiz answers for a lesson
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuizSubmission"
+      responses:
+        "200":
+          description: Quiz result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuizResult"
+
+  /feedback:
+    post:
+      operationId: requestFeedback
+      tags: [feedback]
+      summary: Submit copy for AI feedback (critique only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FeedbackRequest"
+      responses:
+        "200":
+          description: AI feedback on the copy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeedbackResponse"
+
+  /portfolio:
+    get:
+      operationId: listPortfolio
+      tags: [portfolio]
+      summary: List all portfolio pieces
+      responses:
+        "200":
+          description: Portfolio items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PortfolioItem"
+    post:
+      operationId: createPortfolioItem
+      tags: [portfolio]
+      summary: Save a copy piece to portfolio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PortfolioItemInput"
+      responses:
+        "201":
+          description: Created portfolio item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortfolioItem"
+
+  /portfolio/{id}:
+    get:
+      operationId: getPortfolioItem
+      tags: [portfolio]
+      summary: Get a portfolio item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Portfolio item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortfolioItem"
+    patch:
+      operationId: updatePortfolioItem
+      tags: [portfolio]
+      summary: Update a portfolio item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PortfolioItemUpdate"
+      responses:
+        "200":
+          description: Updated portfolio item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortfolioItem"
+    delete:
+      operationId: deletePortfolioItem
+      tags: [portfolio]
+      summary: Delete a portfolio item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /skills:
+    get:
+      operationId: listSkills
+      tags: [skills]
+      summary: Get all skill mastery levels
+      responses:
+        "200":
+          description: Skill mastery list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SkillMastery"
+
+  /skills/{skillId}:
+    patch:
+      operationId: updateSkillMastery
+      tags: [skills]
+      summary: Update mastery for a skill
+      parameters:
+        - name: skillId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SkillUpdate"
+      responses:
+        "200":
+          description: Updated skill
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SkillMastery"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary stats (streak, XP, lessons completed, words written)
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/activity:
+    get:
+      operationId: getActivityHistory
+      tags: [dashboard]
+      summary: Get recent activity history for charts
+      parameters:
+        - name: days
+          in: query
+          schema:
+            type: integer
+            default: 30
+      responses:
+        "200":
+          description: Activity history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityDay"
+
+  /sparring:
+    post:
+      operationId: startSparring
+      tags: [feedback]
+      summary: Start an AI sparring session (get a simulated client brief)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SparringRequest"
+      responses:
+        "200":
+          description: Client brief for sparring
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SparringBrief"
+
+  /sparring/feedback:
+    post:
+      operationId: getSparringFeedback
+      tags: [feedback]
+      summary: Submit copy written for sparring brief and get AI critique
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SparringFeedbackRequest"
+      responses:
+        "200":
+          description: AI sparring critique
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeedbackResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +417,589 @@ components:
       required:
         - status
 
+    UserProgress:
+      type: object
+      properties:
+        id:
+          type: integer
+        currentStreak:
+          type: integer
+        longestStreak:
+          type: integer
+        totalXp:
+          type: integer
+        level:
+          type: integer
+        levelName:
+          type: string
+        xpToNextLevel:
+          type: integer
+        totalWordsWritten:
+          type: integer
+        totalLessonsCompleted:
+          type: integer
+        lastActivityDate:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required:
+        - id
+        - currentStreak
+        - longestStreak
+        - totalXp
+        - level
+        - levelName
+        - xpToNextLevel
+        - totalWordsWritten
+        - totalLessonsCompleted
+        - lastActivityDate
+        - createdAt
+
+    ProgressUpdate:
+      type: object
+      properties:
+        totalXp:
+          type: integer
+        totalWordsWritten:
+          type: integer
+        totalLessonsCompleted:
+          type: integer
+
+    Section:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        order:
+          type: integer
+        units:
+          type: array
+          items:
+            $ref: "#/components/schemas/Unit"
+      required:
+        - id
+        - title
+        - description
+        - order
+        - units
+
+    Unit:
+      type: object
+      properties:
+        id:
+          type: string
+        sectionId:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        order:
+          type: integer
+        lessons:
+          type: array
+          items:
+            $ref: "#/components/schemas/LessonSummary"
+      required:
+        - id
+        - sectionId
+        - title
+        - description
+        - order
+        - lessons
+
+    LessonSummary:
+      type: object
+      properties:
+        id:
+          type: string
+        unitId:
+          type: string
+        title:
+          type: string
+        order:
+          type: integer
+        isCompleted:
+          type: boolean
+        xpReward:
+          type: integer
+      required:
+        - id
+        - unitId
+        - title
+        - order
+        - isCompleted
+        - xpReward
+
+    Lesson:
+      type: object
+      properties:
+        id:
+          type: string
+        unitId:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        order:
+          type: integer
+        xpReward:
+          type: integer
+        isCompleted:
+          type: boolean
+        videoUrls:
+          type: array
+          items:
+            type: string
+        keyConcepts:
+          type: array
+          items:
+            type: string
+        frameworks:
+          type: array
+          items:
+            type: string
+        practicePrompt:
+          type: string
+        quizQuestions:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuizQuestion"
+        skillTags:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - unitId
+        - title
+        - description
+        - order
+        - xpReward
+        - isCompleted
+        - videoUrls
+        - keyConcepts
+        - frameworks
+        - practicePrompt
+        - quizQuestions
+        - skillTags
+
+    QuizQuestion:
+      type: object
+      properties:
+        id:
+          type: string
+        question:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+        correctIndex:
+          type: integer
+        explanation:
+          type: string
+      required:
+        - id
+        - question
+        - options
+        - correctIndex
+        - explanation
+
+    LessonCompletion:
+      type: object
+      properties:
+        writtenCopy:
+          type: ["string", "null"]
+        wordCount:
+          type: integer
+        quizScore:
+          type: ["integer", "null"]
+      required:
+        - wordCount
+
+    CompletionResult:
+      type: object
+      properties:
+        xpAwarded:
+          type: integer
+        newTotalXp:
+          type: integer
+        leveledUp:
+          type: boolean
+        newLevel:
+          type: ["integer", "null"]
+        newLevelName:
+          type: ["string", "null"]
+        streakUpdated:
+          type: boolean
+        newStreak:
+          type: integer
+      required:
+        - xpAwarded
+        - newTotalXp
+        - leveledUp
+        - streakUpdated
+        - newStreak
+
+    QuizSubmission:
+      type: object
+      properties:
+        answers:
+          type: array
+          items:
+            type: integer
+      required:
+        - answers
+
+    QuizResult:
+      type: object
+      properties:
+        score:
+          type: integer
+        total:
+          type: integer
+        percentage:
+          type: integer
+        passed:
+          type: boolean
+        correctAnswers:
+          type: array
+          items:
+            type: integer
+        explanations:
+          type: array
+          items:
+            type: string
+      required:
+        - score
+        - total
+        - percentage
+        - passed
+        - correctAnswers
+        - explanations
+
+    FeedbackRequest:
+      type: object
+      properties:
+        copy:
+          type: string
+        lessonId:
+          type: ["string", "null"]
+        promptContext:
+          type: string
+        skillFocus:
+          type: array
+          items:
+            type: string
+      required:
+        - copy
+        - promptContext
+
+    FeedbackResponse:
+      type: object
+      properties:
+        overallScore:
+          type: integer
+        strengths:
+          type: array
+          items:
+            type: string
+        weaknesses:
+          type: array
+          items:
+            type: string
+        specificFeedback:
+          type: array
+          items:
+            $ref: "#/components/schemas/FeedbackPoint"
+        guidingQuestions:
+          type: array
+          items:
+            type: string
+        frameworksToReview:
+          type: array
+          items:
+            type: string
+        wordCount:
+          type: integer
+      required:
+        - overallScore
+        - strengths
+        - weaknesses
+        - specificFeedback
+        - guidingQuestions
+        - frameworksToReview
+        - wordCount
+
+    FeedbackPoint:
+      type: object
+      properties:
+        aspect:
+          type: string
+        comment:
+          type: string
+        improvement:
+          type: string
+      required:
+        - aspect
+        - comment
+        - improvement
+
+    PortfolioItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        category:
+          type: string
+        beforeCopy:
+          type: ["string", "null"]
+        afterCopy:
+          type: string
+        lessonId:
+          type: ["string", "null"]
+        feedbackSummary:
+          type: ["string", "null"]
+        overallScore:
+          type: ["integer", "null"]
+        tags:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - title
+        - category
+        - afterCopy
+        - tags
+        - createdAt
+        - updatedAt
+
+    PortfolioItemInput:
+      type: object
+      properties:
+        title:
+          type: string
+        category:
+          type: string
+        beforeCopy:
+          type: ["string", "null"]
+        afterCopy:
+          type: string
+        lessonId:
+          type: ["string", "null"]
+        feedbackSummary:
+          type: ["string", "null"]
+        overallScore:
+          type: ["integer", "null"]
+        tags:
+          type: array
+          items:
+            type: string
+      required:
+        - title
+        - category
+        - afterCopy
+
+    PortfolioItemUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        category:
+          type: string
+        beforeCopy:
+          type: ["string", "null"]
+        afterCopy:
+          type: string
+        feedbackSummary:
+          type: ["string", "null"]
+        overallScore:
+          type: ["integer", "null"]
+        tags:
+          type: array
+          items:
+            type: string
+
+    SkillMastery:
+      type: object
+      properties:
+        id:
+          type: integer
+        skillId:
+          type: string
+        skillName:
+          type: string
+        masteryLevel:
+          type: integer
+        practiceCount:
+          type: integer
+        averageScore:
+          type: ["number", "null"]
+        lastPracticed:
+          type: ["string", "null"]
+      required:
+        - id
+        - skillId
+        - skillName
+        - masteryLevel
+        - practiceCount
+        - averageScore
+        - lastPracticed
+
+    SkillUpdate:
+      type: object
+      properties:
+        masteryLevel:
+          type: integer
+        practiceCount:
+          type: integer
+        averageScore:
+          type: ["number", "null"]
+
+    DashboardSummary:
+      type: object
+      properties:
+        currentStreak:
+          type: integer
+        longestStreak:
+          type: integer
+        totalXp:
+          type: integer
+        level:
+          type: integer
+        levelName:
+          type: string
+        xpToNextLevel:
+          type: integer
+        totalLessonsCompleted:
+          type: integer
+        totalWordsWritten:
+          type: integer
+        portfolioCount:
+          type: integer
+        weakestSkills:
+          type: array
+          items:
+            $ref: "#/components/schemas/SkillMastery"
+        nextLesson:
+          type: object
+          nullable: true
+          properties:
+            id:
+              type: string
+            title:
+              type: string
+            unitTitle:
+              type: string
+            xpReward:
+              type: integer
+      required:
+        - currentStreak
+        - longestStreak
+        - totalXp
+        - level
+        - levelName
+        - xpToNextLevel
+        - totalLessonsCompleted
+        - totalWordsWritten
+        - portfolioCount
+        - weakestSkills
+
+    ActivityDay:
+      type: object
+      properties:
+        date:
+          type: string
+        wordsWritten:
+          type: integer
+        lessonsCompleted:
+          type: integer
+        xpEarned:
+          type: integer
+        minutesSpent:
+          type: integer
+      required:
+        - date
+        - wordsWritten
+        - lessonsCompleted
+        - xpEarned
+        - minutesSpent
+
+    SparringRequest:
+      type: object
+      properties:
+        niche:
+          type: ["string", "null"]
+        format:
+          type: string
+        difficulty:
+          type: string
+      required:
+        - format
+        - difficulty
+
+    SparringBrief:
+      type: object
+      properties:
+        id:
+          type: string
+        clientName:
+          type: string
+        industry:
+          type: string
+        product:
+          type: string
+        targetAudience:
+          type: string
+        goal:
+          type: string
+        format:
+          type: string
+        constraints:
+          type: array
+          items:
+            type: string
+        toneGuidelines:
+          type: string
+        keyMessages:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - clientName
+        - industry
+        - product
+        - targetAudience
+        - goal
+        - format
+        - constraints
+        - toneGuidelines
+        - keyMessages
+
+    SparringFeedbackRequest:
+      type: object
+      properties:
+        briefId:
+          type: string
+        copy:
+          type: string
+        brief:
+          $ref: "#/components/schemas/SparringBrief"
+      required:
+        - briefId
+        - copy
+        - brief

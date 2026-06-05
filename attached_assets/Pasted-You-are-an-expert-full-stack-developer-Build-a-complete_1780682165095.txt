@@ -1,0 +1,85 @@
+You are an expert full-stack developer. Build a complete web app called "CopyStreak" on Replit using a modern, clean tech stack that works well here (recommended: React frontend with Tailwind CSS + Vite for speed, Node.js/Express backend or Python/Flask if easier for AI integration — choose what gives the best UI/UX). Make it fully responsive (excellent on both laptop and mobile), Duolingo-style visually appealing with bright colors, encouraging mascot/illustrations, progress rings, XP, streaks, and gamification without any punishment.
+
+### Core Rules & Philosophy (Never Break These)
+- Single-player only. No leaderboards, no social features, no multiplayer.
+- No hearts/lives system — practice must be 100% friction-free. Users can write as much as they want anytime.
+- AI Feedback is STRICTLY critique and guidance. NEVER generate full copy or do the user's homework. Only analyze, score, point out weaknesses, reference taught frameworks, suggest specific improvements, and ask questions to guide revision.
+- The entire journey takes a complete beginner to industry-ready copywriter with a strong personal portfolio.
+- Focus on deliberate practice: identify user weaknesses over time and target practice prompts accordingly.
+- Make it highly addictive and habit-forming: daily streaks, XP & levels (Novice → Persuasion Pro → Master Copywriter), progress dashboard, anticipation (daily challenges, weekly recaps, improvement graphs), but zero pressure.
+
+### App Structure (Duolingo-like)
+- Sections → Units → Lessons
+- Visual learning menu with clear progression.
+- Each Lesson contains:
+  - Video embed(s) from the built-in library
+  - Key concepts & frameworks summary
+  - Short micro-quiz
+  - Deliberate Practice prompt (AI-critiqued)
+  - Rich text editor for writing
+  - Submit for AI Feedback
+  - Option to save best versions to Portfolio (with before/after)
+- Mastery levels per micro-skill (e.g., Headlines, CTAs, Storytelling) with visual progress.
+- Analytics Dashboard: skill graphs, words written, improvement trends, time spent, Weakness Radar.
+
+### Built-in Thorough Free Copywriting Curriculum
+Seed the app with this complete progressive path (store as JSON/database). Allow users to easily add their own YouTube links.
+
+**Section 1: Foundations**
+- Unit 1.1: What is Copywriting? (Alex Cattoni beginner videos)
+- Unit 1.2: Psychology & Persuasion (Cialdini principles, AIDA/PAS)
+- Unit 1.3: Classic Fundamentals (Hopkins, Ogilvy summaries)
+
+**Section 2: Core Frameworks & Writing Skills**
+- Unit 2.1: Headlines & Hooks (Alex Cattoni magnetic headlines playlist)
+- Unit 2.2: Body Copy & Storytelling
+- Unit 2.3: CTAs & Offers
+
+**Section 3: Specific Formats**
+- Unit 3.1: Email Copywriting
+- Unit 3.2: Landing Pages / Sales Pages
+- Unit 3.3: Social Media & Ads
+- Unit 3.4: Video Sales Scripts
+
+**Section 4: Advanced Techniques**
+- Unit 4.1: Advanced Frameworks & Research
+- Unit 4.2: Direct Response & Optimization
+- Unit 4.3: Niche Specialization
+- Unit 4.4: Editing Mastery
+
+**Section 5: Portfolio & Career**
+- Unit 5.1: Building Your Portfolio (spec projects)
+- Unit 5.2: Freelancing & Client Skills
+- Unit 5.3: AI-Assisted Copywriting (as a tool)
+- Unit 5.4: Continuous Improvement & Capstone Projects
+
+**Core Free Video Resources to Include** (use these links/playlists):
+- Tyson 4D FREE 8 Hour Copywriting Course: https://www.youtube.com/watch?v=OC0nBt3nuDg
+- Tyson 4D Free Copywriting Playlist (Netflix for copywriters): https://www.youtube.com/playlist?list=PLjflPnnP2Li_5Whxs2Rrjah-r5hKEcRqB
+- KJ Rainey FREE 10-Hour Copywriting Course (2026): https://www.youtube.com/watch?v=2tJTzdaZa7E
+- Alex Cattoni "How To Start Copywriting" Playlist: https://www.youtube.com/playlist?list=PL56Rdybt5tTTiC3ZLIqAPIn_xtnnD243y
+- Alex Cattoni Copywriting Exercises Playlist: https://www.youtube.com/playlist?list=PL56Rdybt5tTQsV53Blf7wglGGo0uKiHes
+- Neville Medhora Kopywriting videos (search & link best ones)
+
+### Key Features
+- Dashboard with streak counter, XP, level, daily goal suggestion, Weakness Radar.
+- Video library + player with note-taking.
+- Rich text editor (Quill.js or similar).
+- AI Feedback system (integrate Grok API, OpenAI, or placeholder for now) using strong prompts that only critique.
+- Copy Portfolio / Swipe File with before/after versions.
+- AI Sparring Partner Mode (simulated client briefs + feedback).
+- Progress tracking & analytics with beautiful charts.
+- Export portfolio pieces.
+- Future integration ready: Clean REST API endpoints for user progress, streaks, skills, portfolio so it can connect easily to a future "Task Achiever" companion app (shared auth, webhooks possible).
+
+### Tech & Implementation Requirements
+- Use Replit DB or SQLite for data (users, progress, lessons, portfolio).
+- Make it PWA-friendly.
+- Clean, professional, motivating UI.
+- Store curriculum as structured JSON.
+- Onboarding flow that starts users as beginners.
+- Personalization: Track past performance to generate weakness-targeted prompts.
+
+Build the full working app step-by-step. Start with project setup, database schema, curriculum JSON seed, main UI, then add features iteratively. Provide clear file structure and instructions. Make the code well-commented and easy to extend. After building, give me a summary of how to run and customize it.
+
+Begin now.
