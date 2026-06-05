@@ -1,11 +1,13 @@
 import { Router } from "express";
-import OpenAI from "openai";
+import Groq from "groq-sdk";
 
 const router = Router();
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
+const groq = new Groq({
+  apiKey: process.env.GROQ_API_KEY,
 });
+
+const MODEL = "llama-3.3-70b-versatile";
 
 const CRITIQUE_SYSTEM_PROMPT = `You are an expert copywriting coach. Your role is to analyze and critique copy — NEVER to write copy for the student.
 
@@ -58,11 +60,13 @@ ${lessonId ? `Lesson context: ${lessonId}` : ""}
 ${copy}
 ---
 
-Word count: ${wordCount}`;
+Word count: ${wordCount}
+
+Respond with ONLY valid JSON matching the specified structure.`;
 
   try {
-    const completion = await openai.chat.completions.create({
-      model: "gpt-5-mini",
+    const completion = await groq.chat.completions.create({
+      model: MODEL,
       messages: [
         { role: "system", content: CRITIQUE_SYSTEM_PROMPT },
         { role: "user", content: userMessage },
@@ -102,7 +106,9 @@ Return a JSON object with this exact structure:
   "constraints": [<2-4 real-world constraints like word count, tone, platform rules>],
   "toneGuidelines": "<specific tone direction>",
   "keyMessages": [<3-4 key messages to weave in>]
-}`;
+}
+
+Respond with ONLY valid JSON.`;
 
 router.post("/sparring", async (req, res) => {
   const { niche, format, difficulty } = req.body;
@@ -110,8 +116,8 @@ router.post("/sparring", async (req, res) => {
   const userMessage = `Create a ${difficulty} difficulty client brief for ${format} copy${niche ? ` in the ${niche} niche` : ""}. Make it realistic and challenging for a copywriter to write.`;
 
   try {
-    const completion = await openai.chat.completions.create({
-      model: "gpt-5-mini",
+    const completion = await groq.chat.completions.create({
+      model: MODEL,
       messages: [
         { role: "system", content: BRIEF_SYSTEM_PROMPT },
         { role: "user", content: userMessage },
@@ -137,7 +143,20 @@ Rules:
 - Note if constraints were followed
 - Be specific about what worked and what missed the mark
 
-Return the same JSON structure as regular feedback, but also evaluate brief compliance.`;
+Return a JSON object with this exact structure:
+{
+  "overallScore": <0-100 integer>,
+  "strengths": [<2-4 specific strength strings>],
+  "weaknesses": [<2-4 specific weakness strings>],
+  "specificFeedback": [
+    { "aspect": "<aspect name>", "comment": "<specific observation>", "improvement": "<guiding question or direction — no example copy>" }
+  ],
+  "guidingQuestions": [<2-3 questions to prompt the writer's own revision>],
+  "frameworksToReview": [<0-3 framework names relevant to this copy>],
+  "wordCount": <integer word count>
+}
+
+Respond with ONLY valid JSON.`;
 
 router.post("/sparring/feedback", async (req, res) => {
   const { copy, brief } = req.body;
@@ -162,11 +181,13 @@ Tone: ${brief.toneGuidelines}
 Key Messages: ${brief.keyMessages.join("; ")}
 
 SUBMITTED COPY:
-${copy}`;
+${copy}
+
+Respond with ONLY valid JSON matching the specified structure.`;
 
   try {
-    const completion = await openai.chat.completions.create({
-      model: "gpt-5-mini",
+    const completion = await groq.chat.completions.create({
+      model: MODEL,
       messages: [
         { role: "system", content: SPARRING_CRITIQUE_SYSTEM_PROMPT },
         { role: "user", content: userMessage },
