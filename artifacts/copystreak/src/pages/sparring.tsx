@@ -1,24 +1,24 @@
 import { useState } from "react";
 import { useStartSparring, useGetSparringFeedback } from "@workspace/api-client-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { Progress } from "@/components/ui/progress";
-import { Loader2, Swords, Send, RefreshCw, Trophy, FileText, Target } from "lucide-react";
+import { Loader2, Send, RefreshCw, Trophy, Target, FileText, Zap } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
-function BadgePill({ className = "", variant = "default", children }: { className?: string; variant?: string; children: React.ReactNode }) {
-  const base = "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors";
-  return <div className={`${base} ${className}`}>{children}</div>;
+function GlassCard({ children, className = "", style = {} }: { children: React.ReactNode; className?: string; style?: React.CSSProperties }) {
+  return (
+    <div className={`glass-card rounded-2xl ${className}`} style={style}>
+      {children}
+    </div>
+  );
 }
 
 export default function Sparring() {
   const [format, setFormat] = useState("Email Sequence");
   const [difficulty, setDifficulty] = useState("Intermediate");
   const [copyText, setCopyText] = useState("");
-
   const { toast } = useToast();
 
   const startSparring = useStartSparring();
@@ -27,262 +27,330 @@ export default function Sparring() {
   const handleStart = () => {
     startSparring.mutate(
       { data: { format, difficulty, niche: null } },
-      {
-        onSuccess: () => {
-          setCopyText("");
-          getFeedback.reset();
-        },
-      }
+      { onSuccess: () => { setCopyText(""); getFeedback.reset(); } }
     );
   };
 
   const handleSubmit = () => {
     if (!copyText.trim() || !startSparring.data) return;
-
     getFeedback.mutate(
-      {
-        data: {
-          briefId: startSparring.data.id,
-          brief: startSparring.data,
-          copy: copyText,
-        },
-      },
-      {
-        onSuccess: () => {
-          toast({ title: "Feedback generated! Review your results." });
-        },
-      }
+      { data: { briefId: startSparring.data.id, brief: startSparring.data, copy: copyText } },
+      { onSuccess: () => toast({ title: "Feedback ready! Review your results." }) }
     );
   };
 
   const renderSetup = () => (
-    <Card className="max-w-xl mx-auto mt-12 border-primary/20 shadow-lg">
-      <CardHeader className="text-center pb-8">
-        <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-4">
-          <Swords className="w-8 h-8 text-primary" />
-        </div>
-        <CardTitle className="text-2xl">Configure Match</CardTitle>
-        <CardDescription>Select parameters for your simulated client brief.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        <div className="space-y-2">
-          <Label>Copy Format</Label>
-          <Select value={format} onValueChange={setFormat}>
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="Email Sequence">Email Sequence</SelectItem>
-              <SelectItem value="Landing Page Hero">Landing Page Hero</SelectItem>
-              <SelectItem value="Facebook Ad">Facebook Ad</SelectItem>
-              <SelectItem value="Product Description">Product Description</SelectItem>
-            </SelectContent>
-          </Select>
+    <div className="max-w-lg mx-auto mt-10 animate-bounce-in">
+      <GlassCard className="p-8">
+        <div className="text-center mb-8">
+          <div
+            className="mx-auto w-20 h-20 rounded-2xl flex items-center justify-center mb-5 text-4xl"
+            style={{
+              background: "linear-gradient(135deg, rgba(168,85,247,0.2), rgba(168,85,247,0.08))",
+              border: "1px solid rgba(168,85,247,0.25)",
+              boxShadow: "0 4px 24px rgba(168,85,247,0.2)",
+            }}
+          >
+            ⚔
+          </div>
+          <h2 className="text-2xl font-black text-white">Configure Your Spar</h2>
+          <p className="text-white/40 text-sm mt-1.5">Pick a format and difficulty — then face your brief.</p>
         </div>
 
-        <div className="space-y-2">
-          <Label>Difficulty</Label>
-          <Select value={difficulty} onValueChange={setDifficulty}>
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="Beginner">Beginner</SelectItem>
-              <SelectItem value="Intermediate">Intermediate</SelectItem>
-              <SelectItem value="Expert">Expert (Harsh Critique)</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+        <div className="space-y-5">
+          <div className="space-y-2">
+            <Label className="text-xs font-bold uppercase tracking-wider text-white/40">Copy Format</Label>
+            <Select value={format} onValueChange={setFormat}>
+              <SelectTrigger className="glass-card border-0 text-white h-12 rounded-xl">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Email Sequence">Email Sequence</SelectItem>
+                <SelectItem value="Landing Page Hero">Landing Page Hero</SelectItem>
+                <SelectItem value="Facebook Ad">Facebook Ad</SelectItem>
+                <SelectItem value="Product Description">Product Description</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-        <Button className="w-full font-bold h-12 text-lg" onClick={handleStart}>
-          Generate Brief
-        </Button>
-      </CardContent>
-    </Card>
+          <div className="space-y-2">
+            <Label className="text-xs font-bold uppercase tracking-wider text-white/40">Difficulty</Label>
+            <Select value={difficulty} onValueChange={setDifficulty}>
+              <SelectTrigger className="glass-card border-0 text-white h-12 rounded-xl">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Beginner">Beginner</SelectItem>
+                <SelectItem value="Intermediate">Intermediate</SelectItem>
+                <SelectItem value="Expert">Expert (Brutal Critique)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <button
+            onClick={handleStart}
+            disabled={startSparring.isPending}
+            className="btn-glow w-full font-black text-white py-3.5 rounded-xl text-sm flex items-center justify-center gap-2 mt-2 disabled:opacity-50"
+          >
+            {startSparring.isPending ? (
+              <><Loader2 className="w-4 h-4 animate-spin" /> Generating brief...</>
+            ) : (
+              <><Zap className="w-4 h-4" /> Generate Client Brief</>
+            )}
+          </button>
+        </div>
+      </GlassCard>
+    </div>
   );
 
-  const renderLoading = () => (
-    <Card className="max-w-xl mx-auto mt-12 py-24 flex flex-col items-center justify-center border-dashed">
-      <Loader2 className="w-12 h-12 text-primary animate-spin mb-4" />
-      <p className="text-muted-foreground font-medium animate-pulse">Contacting client...</p>
-    </Card>
-  );
+  const renderEditor = () => {
+    const brief = startSparring.data!;
+    return (
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-slide-up">
+        {/* Brief sidebar */}
+        <div className="lg:col-span-4">
+          <GlassCard className="sticky top-4 overflow-hidden">
+            <div className="p-5 border-b border-white/6">
+              <div className="flex items-center justify-between mb-3">
+                <span
+                  className="text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full"
+                  style={{ background: "rgba(168,85,247,0.15)", color: "#c084fc", border: "1px solid rgba(168,85,247,0.2)" }}
+                >
+                  {brief.format}
+                </span>
+                <span
+                  className={`text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full ${
+                    difficulty === "Expert"
+                      ? "bg-red-500/15 text-red-400 border border-red-500/20"
+                      : difficulty === "Intermediate"
+                      ? "bg-orange-500/15 text-orange-400 border border-orange-500/20"
+                      : "bg-green-500/15 text-green-400 border border-green-500/20"
+                  }`}
+                >
+                  {difficulty}
+                </span>
+              </div>
+              <h3 className="font-black text-white text-lg">Client Brief</h3>
+              <p className="text-white/50 text-sm font-semibold mt-0.5">{brief.clientName}</p>
+            </div>
 
-  const renderEditor = () => (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-      <div className="lg:col-span-4 space-y-6">
-        <Card className="sticky top-4 max-h-[calc(100vh-100px)] overflow-y-auto">
-          <CardHeader className="bg-muted/50 pb-4 border-b">
-            <div className="flex justify-between items-start mb-2">
-              <BadgePill variant="outline" className="border">{startSparring.data!.format}</BadgePill>
-              <BadgePill className="bg-primary/20 text-primary border-0">{difficulty}</BadgePill>
-            </div>
-            <CardTitle className="text-xl leading-tight">Client Brief</CardTitle>
-            <CardDescription className="text-foreground font-medium mt-1">
-              {startSparring.data!.clientName}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pt-6 space-y-6 text-sm">
-            <div className="space-y-1">
-              <Label className="text-xs text-muted-foreground uppercase tracking-wider">Product</Label>
-              <p className="font-medium">{startSparring.data!.product}</p>
-            </div>
-            <div className="space-y-1">
-              <Label className="text-xs text-muted-foreground uppercase tracking-wider flex items-center gap-1">
-                <Target className="w-3 h-3" /> Target Audience
-              </Label>
-              <p>{startSparring.data!.targetAudience}</p>
-            </div>
-            <div className="space-y-1">
-              <Label className="text-xs text-muted-foreground uppercase tracking-wider flex items-center gap-1">
-                <Trophy className="w-3 h-3" /> Primary Goal
-              </Label>
-              <p>{startSparring.data!.goal}</p>
-            </div>
-            <div className="space-y-2">
-              <Label className="text-xs text-muted-foreground uppercase tracking-wider">Key Messages</Label>
-              <ul className="list-disc pl-4 space-y-1 text-muted-foreground">
-                {startSparring.data!.keyMessages.map((msg: string, i: number) => (
-                  <li key={i}>{msg}</li>
-                ))}
-              </ul>
-            </div>
-            <div className="space-y-2">
-              <Label className="text-xs text-muted-foreground uppercase tracking-wider">Constraints</Label>
-              <div className="flex flex-wrap gap-2">
-                {startSparring.data!.constraints.map((c: string, i: number) => (
-                  <span key={i} className="bg-destructive/10 text-destructive text-xs px-2 py-1 rounded font-mono">
-                    {c}
-                  </span>
-                ))}
+            <div className="p-5 space-y-5 text-sm">
+              {[
+                { label: "Product", icon: <FileText className="w-3 h-3" />, value: brief.product },
+                { label: "Target Audience", icon: <Target className="w-3 h-3" />, value: brief.targetAudience },
+                { label: "Primary Goal", icon: <Trophy className="w-3 h-3" />, value: brief.goal },
+              ].map((item) => (
+                <div key={item.label} className="space-y-1.5">
+                  <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-white/30">
+                    {item.icon} {item.label}
+                  </div>
+                  <p className="text-white/75 leading-relaxed">{item.value}</p>
+                </div>
+              ))}
+
+              <div className="space-y-1.5">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-white/30">Key Messages</div>
+                <ul className="space-y-1.5">
+                  {brief.keyMessages.map((msg: string, i: number) => (
+                    <li key={i} className="flex gap-2 text-white/60">
+                      <span className="text-orange-400 mt-0.5 shrink-0">→</span>
+                      <span>{msg}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="space-y-2">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-white/30">Constraints</div>
+                <div className="flex flex-wrap gap-2">
+                  {brief.constraints.map((c: string, i: number) => (
+                    <span
+                      key={i}
+                      className="text-[10px] font-mono px-2 py-1 rounded-lg"
+                      style={{ background: "rgba(239,68,68,0.12)", color: "#f87171", border: "1px solid rgba(239,68,68,0.2)" }}
+                    >
+                      {c}
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
-          </CardContent>
-          <CardFooter className="border-t bg-muted/20 pt-4">
-            <Button variant="outline" className="w-full" onClick={() => startSparring.reset()}>
-              <RefreshCw className="w-4 h-4 mr-2" /> New Brief
-            </Button>
-          </CardFooter>
-        </Card>
-      </div>
 
-      <div className="lg:col-span-8 space-y-6">
-        {getFeedback.data ? renderResults() : renderWritingPanel()}
-      </div>
-    </div>
-  );
-
-  const renderWritingPanel = () => (
-    <Card className="flex flex-col">
-      <CardHeader className="pb-2">
-        <CardTitle className="flex items-center gap-2">
-          <FileText className="w-5 h-5 text-primary" /> Your Copy
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="flex-1 flex flex-col">
-        <Textarea
-          className="flex-1 min-h-[400px] font-mono resize-none border-dashed focus-visible:border-solid text-sm p-4"
-          placeholder="Start drafting here..."
-          value={copyText}
-          onChange={(e) => setCopyText(e.target.value)}
-          disabled={getFeedback.isPending}
-        />
-        <div className="mt-4 flex justify-between items-center text-sm text-muted-foreground">
-          <span>{copyText.split(/\s+/).filter((w) => w.length > 0).length} words</span>
-          <Button
-            onClick={handleSubmit}
-            disabled={getFeedback.isPending || !copyText.trim()}
-            className="font-bold"
-          >
-            {getFeedback.isPending ? (
-              <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Evaluating...
-              </>
-            ) : (
-              <>
-                <Send className="w-4 h-4 mr-2" /> Submit for Review
-              </>
-            )}
-          </Button>
+            <div className="p-4 border-t border-white/6">
+              <button
+                onClick={() => startSparring.reset()}
+                className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-white/40 hover:text-white/70 transition-colors py-2 rounded-xl hover:bg-white/5"
+              >
+                <RefreshCw className="w-3.5 h-3.5" /> New Brief
+              </button>
+            </div>
+          </GlassCard>
         </div>
-      </CardContent>
-    </Card>
-  );
 
-  const renderResults = () => (
-    <div className="space-y-6">
-      <Card className="bg-primary/5 border-primary/20">
-        <CardHeader>
-          <CardTitle>Client Feedback</CardTitle>
-          <CardDescription>Based on your brief and selected difficulty.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-center justify-between mb-4">
-            <span className="font-bold text-lg">Score</span>
-            <span className="text-4xl font-black text-primary">{getFeedback.data!.overallScore}/100</span>
+        {/* Writing panel */}
+        <div className="lg:col-span-8 space-y-5">
+          {getFeedback.data ? renderResults() : (
+            <GlassCard className="p-6">
+              <div className="flex items-center gap-2 mb-4">
+                <FileText className="w-4 h-4 text-orange-400" />
+                <h3 className="font-black text-white text-sm">Your Copy</h3>
+                <span className="ml-auto text-[11px] text-white/30 font-medium">
+                  {copyText.split(/\s+/).filter(w => w.length > 0).length} words
+                </span>
+              </div>
+              <Textarea
+                className="min-h-[380px] font-mono resize-none text-sm bg-transparent border-white/10 text-white placeholder:text-white/20 focus-visible:border-orange-500/40 focus-visible:ring-0 rounded-xl"
+                placeholder="Start drafting your copy here..."
+                value={copyText}
+                onChange={e => setCopyText(e.target.value)}
+                disabled={getFeedback.isPending}
+              />
+              <button
+                onClick={handleSubmit}
+                disabled={getFeedback.isPending || !copyText.trim()}
+                className="btn-glow mt-4 w-full font-black text-white py-3 rounded-xl text-sm flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:transform-none"
+              >
+                {getFeedback.isPending ? (
+                  <><Loader2 className="w-4 h-4 animate-spin" /> Evaluating your copy...</>
+                ) : (
+                  <><Send className="w-4 h-4" /> Submit for Review</>
+                )}
+              </button>
+            </GlassCard>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  const renderResults = () => {
+    const result = getFeedback.data!;
+    const score = result.overallScore;
+    const grade = score >= 90 ? "A+" : score >= 80 ? "A" : score >= 70 ? "B" : score >= 60 ? "C" : "D";
+    const gradeColor = score >= 80 ? "#22c55e" : score >= 60 ? "#f59e0b" : "#ef4444";
+
+    return (
+      <div className="space-y-5 animate-bounce-in">
+        {/* Score card */}
+        <GlassCard className="p-6 relative overflow-hidden">
+          <div className="absolute inset-0 opacity-30"
+            style={{ background: "radial-gradient(ellipse at top right, rgba(249,115,22,0.2), transparent 60%)" }} />
+          <div className="relative flex items-center gap-6">
+            <div className="text-center">
+              <div className="text-6xl font-black" style={{ color: gradeColor }}>{grade}</div>
+              <div className="text-xs text-white/30 font-semibold mt-1">Grade</div>
+            </div>
+            <div className="flex-1">
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="font-black text-white">Client Feedback</h3>
+                <span className="text-2xl font-black" style={{ color: gradeColor }}>{score}/100</span>
+              </div>
+              <div className="h-2.5 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.08)" }}>
+                <div
+                  className="h-full rounded-full"
+                  style={{
+                    width: `${score}%`,
+                    background: `linear-gradient(90deg, ${gradeColor}99, ${gradeColor})`,
+                    boxShadow: `0 0 12px ${gradeColor}66`,
+                    transition: "width 1s cubic-bezier(0.34,1.56,0.64,1) 0.2s",
+                  }}
+                />
+              </div>
+            </div>
           </div>
-          <Progress value={getFeedback.data!.overallScore} className="h-3 mb-8" />
+        </GlassCard>
 
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="bg-green-500/10 rounded-lg p-4 border border-green-500/20">
-              <h4 className="font-bold text-green-700 dark:text-green-400 mb-2">What Worked</h4>
-              <ul className="space-y-2 text-sm">
-                {getFeedback.data!.strengths.map((s: string, i: number) => (
-                  <li key={i} className="flex gap-2">
-                    <span>+</span>
-                    {s}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="bg-destructive/10 rounded-lg p-4 border border-destructive/20">
-              <h4 className="font-bold text-destructive mb-2">Missed the Mark</h4>
-              <ul className="space-y-2 text-sm">
-                {getFeedback.data!.weaknesses.map((w: string, i: number) => (
-                  <li key={i} className="flex gap-2">
-                    <span className="text-destructive">-</span>
-                    {w}
-                  </li>
-                ))}
-              </ul>
-            </div>
+        {/* Strengths + Weaknesses */}
+        <div className="grid grid-cols-2 gap-4">
+          <GlassCard className="p-5" style={{ borderColor: "rgba(34,197,94,0.15)" }}>
+            <h4 className="font-black text-sm text-green-400 mb-3 flex items-center gap-1.5">
+              <span>✓</span> What Worked
+            </h4>
+            <ul className="space-y-2">
+              {result.strengths.map((s: string, i: number) => (
+                <li key={i} className="flex gap-2 text-xs text-white/60">
+                  <span className="text-green-400 shrink-0 mt-0.5">+</span> {s}
+                </li>
+              ))}
+            </ul>
+          </GlassCard>
+          <GlassCard className="p-5" style={{ borderColor: "rgba(239,68,68,0.15)" }}>
+            <h4 className="font-black text-sm text-red-400 mb-3 flex items-center gap-1.5">
+              <span>✗</span> Missed the Mark
+            </h4>
+            <ul className="space-y-2">
+              {result.weaknesses.map((w: string, i: number) => (
+                <li key={i} className="flex gap-2 text-xs text-white/60">
+                  <span className="text-red-400 shrink-0 mt-0.5">−</span> {w}
+                </li>
+              ))}
+            </ul>
+          </GlassCard>
+        </div>
+
+        {/* Detailed feedback */}
+        <GlassCard className="p-6">
+          <h4 className="font-black text-white text-sm mb-5">Detailed Breakdown</h4>
+          <div className="space-y-5">
+            {result.specificFeedback.map((fb: any, i: number) => (
+              <div key={i} className="space-y-2 pb-5 last:pb-0" style={{ borderBottom: i < result.specificFeedback.length - 1 ? "1px solid rgba(255,255,255,0.06)" : "none" }}>
+                <span
+                  className="text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg inline-block"
+                  style={{ background: "rgba(249,115,22,0.1)", color: "#fb923c", border: "1px solid rgba(249,115,22,0.15)" }}
+                >
+                  {fb.aspect}
+                </span>
+                <p className="text-sm text-white/60 leading-relaxed">{fb.comment}</p>
+                <div
+                  className="rounded-xl p-3 text-xs leading-relaxed"
+                  style={{ background: "rgba(249,115,22,0.08)", border: "1px solid rgba(249,115,22,0.15)" }}
+                >
+                  <span className="font-black text-orange-400 block mb-1">How to fix it:</span>
+                  <span className="text-white/60">{fb.improvement}</span>
+                </div>
+              </div>
+            ))}
           </div>
-        </CardContent>
-        <CardFooter className="bg-muted/50 border-t flex gap-4 pt-4">
-          <Button variant="outline" className="flex-1" onClick={() => getFeedback.reset()}>
-            Edit Copy & Retry
-          </Button>
-          <Button className="flex-1 bg-primary text-primary-foreground" onClick={handleStart}>
-            Next Brief
-          </Button>
-        </CardFooter>
-      </Card>
+        </GlassCard>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Detailed Breakdown</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {getFeedback.data!.specificFeedback.map((fb: any, i: number) => (
-            <div key={i} className="space-y-2 pb-4 border-b last:border-0 last:pb-0">
-              <h4 className="font-bold text-sm bg-muted inline-block px-2 py-1 rounded">{fb.aspect}</h4>
-              <p className="text-sm">{fb.comment}</p>
-              <p className="text-sm text-primary mt-1 font-medium">Suggestion: {fb.improvement}</p>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
-    </div>
-  );
+        <div className="flex gap-3">
+          <button
+            onClick={() => getFeedback.reset()}
+            className="flex-1 py-3 rounded-xl font-bold text-sm text-white/50 hover:text-white transition-colors"
+            style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)" }}
+          >
+            Edit & Retry
+          </button>
+          <button
+            onClick={handleStart}
+            className="btn-glow flex-1 py-3 rounded-xl font-bold text-sm text-white"
+          >
+            Next Brief →
+          </button>
+        </div>
+      </div>
+    );
+  };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8 animate-in fade-in duration-500 pb-24">
-      <div>
-        <h1 className="text-4xl font-bold tracking-tight">AI Sparring Partner</h1>
-        <p className="text-muted-foreground mt-2">Simulate real client briefs and test your skills.</p>
+    <div className="max-w-5xl mx-auto space-y-6 pb-24">
+      <div className="animate-slide-up">
+        <h1 className="text-3xl font-black tracking-tight text-white">AI Sparring Partner</h1>
+        <p className="text-white/40 text-sm mt-1">Simulate real client briefs. Build instincts that matter.</p>
       </div>
 
-      {startSparring.isPending && renderLoading()}
+      {startSparring.isPending && (
+        <div className="flex flex-col items-center justify-center py-24 gap-4 animate-bounce-in">
+          <div className="relative">
+            <div className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl"
+              style={{ background: "rgba(249,115,22,0.1)", border: "1px solid rgba(249,115,22,0.2)" }}>
+              ⚔
+            </div>
+            <Loader2 className="absolute -bottom-1 -right-1 w-5 h-5 text-orange-400 animate-spin" />
+          </div>
+          <p className="text-white/40 font-semibold text-sm animate-pulse">Contacting client...</p>
+        </div>
+      )}
       {!startSparring.data && !startSparring.isPending && renderSetup()}
       {startSparring.data && !startSparring.isPending && renderEditor()}
     </div>

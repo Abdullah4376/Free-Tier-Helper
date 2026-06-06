@@ -1,46 +1,85 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useLocation } from "wouter";
-import { 
-  useGetLesson, 
+import {
+  useGetLesson,
   getGetLessonQueryKey,
-  useCompleteLesson, 
+  useCompleteLesson,
   useSubmitQuiz,
   useRequestFeedback,
   useCreatePortfolioItem
 } from "@workspace/api-client-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Progress } from "@/components/ui/progress";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, CheckCircle2, PlayCircle, BookOpen, PenTool, Sparkles, Save, Trophy, AlertTriangle } from "lucide-react";
+import {
+  ArrowLeft, CheckCircle2, PlayCircle, BookOpen, PenTool,
+  Sparkles, Save, Trophy, AlertTriangle, Star
+} from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 
 function toEmbedUrl(url: string): string {
   try {
     const u = new URL(url);
-    // Playlist: youtube.com/playlist?list=...
     if (u.hostname.includes("youtube.com") && u.searchParams.has("list") && !u.searchParams.has("v")) {
       return `https://www.youtube.com/embed/videoseries?list=${u.searchParams.get("list")}`;
     }
-    // Watch URL: youtube.com/watch?v=...
     if (u.hostname.includes("youtube.com") && u.searchParams.has("v")) {
       const v = u.searchParams.get("v");
       const t = u.searchParams.get("t");
       return `https://www.youtube.com/embed/${v}${t ? `?start=${t}` : ""}`;
     }
-    // Short URL: youtu.be/ID
     if (u.hostname === "youtu.be") {
       return `https://www.youtube.com/embed${u.pathname}`;
     }
     return url;
-  } catch {
-    return url;
-  }
+  } catch { return url; }
+}
+
+type Tab = "learn" | "quiz" | "practice";
+
+const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
+  { id: "learn", label: "Learn", icon: <PlayCircle className="w-3.5 h-3.5" /> },
+  { id: "quiz", label: "Quiz", icon: <BookOpen className="w-3.5 h-3.5" /> },
+  { id: "practice", label: "Practice", icon: <PenTool className="w-3.5 h-3.5" /> },
+];
+
+function GlassCard({ children, className = "", style = {} }: { children: React.ReactNode; className?: string; style?: React.CSSProperties }) {
+  return (
+    <div className={`glass-card rounded-2xl ${className}`} style={style}>
+      {children}
+    </div>
+  );
+}
+
+function XpCelebration({ xp, levelUp }: { xp: number; levelUp: boolean }) {
+  return (
+    <div className="fixed inset-0 pointer-events-none z-50 flex items-center justify-center">
+      <div
+        className="text-center animate-bounce-in"
+        style={{ animation: "bounceIn 0.6s cubic-bezier(0.34,1.56,0.64,1) both" }}
+      >
+        <div
+          className="text-7xl font-black mb-2"
+          style={{
+            background: "linear-gradient(135deg, #ff8c42, #fbbf24)",
+            WebkitBackgroundClip: "text",
+            WebkitTextFillColor: "transparent",
+          }}
+        >
+          +{xp} XP!
+        </div>
+        {levelUp && (
+          <div
+            className="text-2xl font-black text-white mt-2"
+            style={{ textShadow: "0 0 30px rgba(249,115,22,0.8)" }}
+          >
+            🎉 LEVEL UP!
+          </div>
+        )}
+      </div>
+    </div>
+  );
 }
 
 export default function LessonDetail() {
@@ -49,8 +88,8 @@ export default function LessonDetail() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: lesson, isLoading } = useGetLesson(id, { 
-    query: { enabled: !!id, queryKey: getGetLessonQueryKey(id) } 
+  const { data: lesson, isLoading } = useGetLesson(id, {
+    query: { enabled: !!id, queryKey: getGetLessonQueryKey(id) }
   });
 
   const completeLesson = useCompleteLesson();
@@ -58,55 +97,43 @@ export default function LessonDetail() {
   const requestFeedback = useRequestFeedback();
   const createPortfolioItem = useCreatePortfolioItem();
 
-  const [activeTab, setActiveTab] = useState("learn");
-  
-  // Quiz state
+  const [activeTab, setActiveTab] = useState<Tab>("learn");
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
   const [quizResult, setQuizResult] = useState<any>(null);
-
-  // Practice state
   const [copyText, setCopyText] = useState("");
   const [feedbackResult, setFeedbackResult] = useState<any>(null);
-  
-  // Lesson completion
   const [completed, setCompleted] = useState(false);
+  const [celebration, setCelebration] = useState<{ xp: number; levelUp: boolean } | null>(null);
+  const [mounted, setMounted] = useState(false);
 
-  useEffect(() => {
-    if (lesson?.isCompleted) {
-      setCompleted(true);
-    }
-  }, [lesson]);
+  useEffect(() => { const t = setTimeout(() => setMounted(true), 80); return () => clearTimeout(t); }, []);
+  useEffect(() => { if (lesson?.isCompleted) setCompleted(true); }, [lesson]);
 
   if (isLoading) {
-    return <div className="p-8 space-y-8 animate-pulse max-w-4xl mx-auto">
-      <Skeleton className="h-8 w-32" />
-      <Skeleton className="h-12 w-3/4" />
-      <Skeleton className="h-[400px] w-full" />
-    </div>;
+    return (
+      <div className="max-w-4xl mx-auto space-y-5">
+        <div className="glass-card rounded-2xl h-12 w-64 animate-shimmer" />
+        <div className="glass-card rounded-2xl h-[420px] animate-shimmer" />
+      </div>
+    );
   }
 
-  if (!lesson) return <div className="p-8 text-center">Lesson not found.</div>;
+  if (!lesson) return (
+    <div className="text-center py-24 text-white/40">Lesson not found.</div>
+  );
 
   const handleQuizSubmit = () => {
     if (Object.keys(quizAnswers).length < lesson.quizQuestions.length) {
-      toast({ title: "Please answer all questions", variant: "destructive" });
+      toast({ title: "Answer all questions first", variant: "destructive" });
       return;
     }
-
-    // Convert map of id->index to array of indices in order
-    const answersArray = lesson.quizQuestions.map(q => quizAnswers[q.id]);
-
-    submitQuiz.mutate({
-      id: lesson.id,
-      data: { answers: answersArray }
-    }, {
+    const answersArray = lesson.quizQuestions.map((q: any) => quizAnswers[q.id]);
+    submitQuiz.mutate({ id: lesson.id, data: { answers: answersArray } }, {
       onSuccess: (res) => {
         setQuizResult(res);
         if (res.passed) {
-          toast({ title: "Quiz passed! Proceed to practice." });
-          setActiveTab("practice");
-        } else {
-          toast({ title: "Keep trying! Review the explanations.", variant: "destructive" });
+          toast({ title: "✓ Quiz passed! On to practice." });
+          setTimeout(() => setActiveTab("practice"), 800);
         }
       }
     });
@@ -114,17 +141,12 @@ export default function LessonDetail() {
 
   const handleGetFeedback = () => {
     if (!copyText.trim()) return;
-
     requestFeedback.mutate({
-      data: {
-        copy: copyText,
-        lessonId: lesson.id,
-        promptContext: lesson.practicePrompt
-      }
+      data: { copy: copyText, lessonId: lesson.id, promptContext: lesson.practicePrompt }
     }, {
       onSuccess: (res) => {
         setFeedbackResult(res);
-        toast({ title: "Feedback received!" });
+        toast({ title: "Feedback ready!" });
       }
     });
   };
@@ -141,10 +163,8 @@ export default function LessonDetail() {
       onSuccess: (res) => {
         setCompleted(true);
         queryClient.invalidateQueries({ queryKey: getGetLessonQueryKey(id) });
-        toast({ 
-          title: "Lesson Completed! 🎉", 
-          description: `You earned ${res.xpAwarded} XP! ${res.leveledUp ? 'Level up!' : ''}`
-        });
+        setCelebration({ xp: res.xpAwarded, levelUp: !!res.leveledUp });
+        setTimeout(() => setCelebration(null), 2500);
       }
     });
   };
@@ -168,243 +188,364 @@ export default function LessonDetail() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 pb-32 animate-in fade-in duration-500">
-      <div className="flex items-center gap-4">
-        <Button variant="ghost" size="icon" onClick={() => setLocation("/learn")}>
+    <div className="max-w-4xl mx-auto space-y-6 pb-32 animate-slide-up">
+      {celebration && <XpCelebration xp={celebration.xp} levelUp={celebration.levelUp} />}
+
+      {/* Back + Title */}
+      <div className="flex items-start gap-4">
+        <button
+          onClick={() => setLocation("/learn")}
+          className="mt-1 p-2 rounded-xl text-white/30 hover:text-white hover:bg-white/6 transition-all shrink-0"
+        >
           <ArrowLeft className="h-5 w-5" />
-        </Button>
-        <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-bold tracking-tight">{lesson.title}</h1>
-            {completed && <Badge className="bg-green-500 hover:bg-green-600"><CheckCircle2 className="w-4 h-4 mr-1"/> Completed</Badge>}
+        </button>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-3 flex-wrap">
+            <h1 className="text-2xl font-black tracking-tight text-white">{lesson.title}</h1>
+            {completed && (
+              <span
+                className="text-[11px] font-black px-2.5 py-1 rounded-full flex items-center gap-1 animate-pop-in"
+                style={{ background: "rgba(34,197,94,0.15)", color: "#4ade80", border: "1px solid rgba(34,197,94,0.25)" }}
+              >
+                <CheckCircle2 className="w-3 h-3" /> Completed
+              </span>
+            )}
           </div>
-          <p className="text-muted-foreground">{lesson.description}</p>
+          <p className="text-white/40 text-sm mt-0.5">{lesson.description}</p>
         </div>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-3 mb-8">
-          <TabsTrigger value="learn" className="font-bold"><PlayCircle className="w-4 h-4 mr-2" /> Learn</TabsTrigger>
-          <TabsTrigger value="quiz" className="font-bold" disabled={!lesson.quizQuestions || lesson.quizQuestions.length === 0}><BookOpen className="w-4 h-4 mr-2" /> Quiz</TabsTrigger>
-          <TabsTrigger value="practice" className="font-bold"><PenTool className="w-4 h-4 mr-2" /> Practice</TabsTrigger>
-        </TabsList>
+      {/* Tab bar */}
+      <div
+        className="flex gap-1 p-1 rounded-2xl"
+        style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}
+      >
+        {TABS.map((tab) => {
+          const isActive = activeTab === tab.id;
+          const isDisabled = tab.id === "quiz" && (!lesson.quizQuestions || lesson.quizQuestions.length === 0);
+          return (
+            <button
+              key={tab.id}
+              onClick={() => !isDisabled && setActiveTab(tab.id)}
+              disabled={isDisabled}
+              className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition-all duration-200"
+              style={
+                isActive
+                  ? {
+                      background: "linear-gradient(135deg, rgba(249,115,22,0.2), rgba(249,115,22,0.1))",
+                      color: "white",
+                      border: "1px solid rgba(249,115,22,0.25)",
+                      boxShadow: "0 2px 12px rgba(249,115,22,0.15)",
+                    }
+                  : isDisabled
+                  ? { color: "rgba(255,255,255,0.15)", cursor: "not-allowed" }
+                  : { color: "rgba(255,255,255,0.35)" }
+              }
+            >
+              <span style={{ color: isActive ? "#fb923c" : "inherit" }}>{tab.icon}</span>
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
 
-        <TabsContent value="learn" className="space-y-8 mt-0">
+      {/* LEARN TAB */}
+      {activeTab === "learn" && (
+        <div className="space-y-5 animate-slide-up">
           {lesson.videoUrls && lesson.videoUrls.length > 0 && (
-            <Card className="overflow-hidden border-primary/20 shadow-md">
+            <GlassCard className="overflow-hidden" style={{ border: "1px solid rgba(249,115,22,0.15)" }}>
               <div className="aspect-video bg-black">
                 <iframe
                   src={toEmbedUrl(lesson.videoUrls[0])}
                   title={lesson.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                   className="w-full h-full"
                 />
               </div>
-            </Card>
+            </GlassCard>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Key Concepts</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ul className="space-y-3">
-                  {lesson.keyConcepts?.map((concept, i) => (
-                    <li key={i} className="flex gap-3">
-                      <span className="text-primary mt-1 font-bold">•</span>
-                      <span>{concept}</span>
-                    </li>
-                  ))}
-                </ul>
-              </CardContent>
-            </Card>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <GlassCard className="p-5">
+              <h3 className="font-black text-white text-sm mb-4 flex items-center gap-2">
+                <span className="text-orange-400">◉</span> Key Concepts
+              </h3>
+              <ul className="space-y-3">
+                {lesson.keyConcepts?.map((concept: string, i: number) => (
+                  <li key={i} className="flex gap-3 text-sm animate-slide-up" style={{ animationDelay: `${i * 0.05}s` }}>
+                    <span
+                      className="mt-0.5 shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black"
+                      style={{ background: "rgba(249,115,22,0.15)", color: "#fb923c", border: "1px solid rgba(249,115,22,0.2)" }}
+                    >
+                      {i + 1}
+                    </span>
+                    <span className="text-white/65 leading-relaxed">{concept}</span>
+                  </li>
+                ))}
+              </ul>
+            </GlassCard>
 
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Frameworks</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ul className="space-y-3">
-                  {lesson.frameworks?.map((fw, i) => (
-                    <li key={i} className="flex gap-3">
-                      <span className="text-primary mt-1 font-bold">•</span>
-                      <span className="font-mono text-sm bg-muted px-1.5 py-0.5 rounded">{fw}</span>
-                    </li>
-                  ))}
-                </ul>
-              </CardContent>
-            </Card>
+            <GlassCard className="p-5">
+              <h3 className="font-black text-white text-sm mb-4 flex items-center gap-2">
+                <span className="text-purple-400">◈</span> Frameworks
+              </h3>
+              <ul className="space-y-2">
+                {lesson.frameworks?.map((fw: string, i: number) => (
+                  <li key={i} className="animate-slide-up" style={{ animationDelay: `${i * 0.05}s` }}>
+                    <span
+                      className="text-[11px] font-mono font-bold px-3 py-1.5 rounded-lg inline-block"
+                      style={{ background: "rgba(168,85,247,0.1)", color: "#c084fc", border: "1px solid rgba(168,85,247,0.2)" }}
+                    >
+                      {fw}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </GlassCard>
           </div>
 
           <div className="flex justify-end">
-            <Button size="lg" onClick={() => setActiveTab("quiz")}>Continue to Quiz <ArrowLeft className="ml-2 h-4 w-4 rotate-180" /></Button>
+            <button
+              onClick={() => setActiveTab("quiz")}
+              className="btn-glow font-bold text-white px-6 py-2.5 rounded-xl text-sm flex items-center gap-2"
+            >
+              Continue to Quiz <span className="opacity-80">→</span>
+            </button>
           </div>
-        </TabsContent>
+        </div>
+      )}
 
-        <TabsContent value="quiz" className="space-y-8 mt-0">
-          <Card>
-            <CardHeader>
-              <CardTitle>Knowledge Check</CardTitle>
-              <CardDescription>Verify your understanding before practicing.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-8">
-              {lesson.quizQuestions?.map((q, qIdx) => (
-                <div key={q.id} className="space-y-4">
-                  <h4 className="font-bold text-lg">{qIdx + 1}. {q.question}</h4>
-                  <RadioGroup 
-                    value={quizAnswers[q.id]?.toString()} 
-                    onValueChange={(val) => setQuizAnswers(prev => ({...prev, [q.id]: parseInt(val)}))}
+      {/* QUIZ TAB */}
+      {activeTab === "quiz" && (
+        <div className="space-y-5 animate-slide-up">
+          <GlassCard className="p-6">
+            <div className="mb-6">
+              <h2 className="font-black text-white">Knowledge Check</h2>
+              <p className="text-white/35 text-xs mt-1">Verify your understanding before practicing.</p>
+            </div>
+
+            <div className="space-y-8">
+              {lesson.quizQuestions?.map((q: any, qIdx: number) => (
+                <div key={q.id} className="space-y-4 animate-slide-up" style={{ animationDelay: `${qIdx * 0.05}s` }}>
+                  <h4 className="font-black text-white text-sm">{qIdx + 1}. {q.question}</h4>
+                  <RadioGroup
+                    value={quizAnswers[q.id]?.toString()}
+                    onValueChange={(val) => setQuizAnswers(prev => ({ ...prev, [q.id]: parseInt(val) }))}
                     disabled={!!quizResult}
+                    className="space-y-2"
                   >
-                    {q.options.map((opt, oIdx) => {
+                    {q.options.map((opt: string, oIdx: number) => {
                       const isCorrect = quizResult?.correctAnswers[qIdx] === oIdx;
                       const isSelected = quizAnswers[q.id] === oIdx;
                       const isWrong = !!quizResult && isSelected && !isCorrect;
 
                       return (
-                        <div key={oIdx} className={`flex items-center space-x-2 border p-3 rounded-lg transition-colors ${
-                          isCorrect ? "bg-green-500/10 border-green-500/50" : 
-                          isWrong ? "bg-destructive/10 border-destructive/50" : 
-                          "hover:bg-muted"
-                        }`}>
-                          <RadioGroupItem value={oIdx.toString()} id={`q${q.id}-o${oIdx}`} />
-                          <Label htmlFor={`q${q.id}-o${oIdx}`} className="flex-1 cursor-pointer font-normal">
+                        <div
+                          key={oIdx}
+                          className="flex items-center gap-3 p-3.5 rounded-xl transition-all cursor-pointer"
+                          style={{
+                            background: isCorrect ? "rgba(34,197,94,0.1)" : isWrong ? "rgba(239,68,68,0.1)" : "rgba(255,255,255,0.04)",
+                            border: isCorrect ? "1px solid rgba(34,197,94,0.3)" : isWrong ? "1px solid rgba(239,68,68,0.3)" : "1px solid rgba(255,255,255,0.07)",
+                          }}
+                        >
+                          <RadioGroupItem value={oIdx.toString()} id={`q${q.id}-o${oIdx}`} className="border-white/20 text-orange-400" />
+                          <Label htmlFor={`q${q.id}-o${oIdx}`} className="flex-1 cursor-pointer text-sm font-medium text-white/75">
                             {opt}
                           </Label>
-                          {isCorrect && <CheckCircle2 className="h-4 w-4 text-green-500" />}
-                          {isWrong && <AlertTriangle className="h-4 w-4 text-destructive" />}
+                          {isCorrect && <CheckCircle2 className="h-4 w-4 text-green-400 shrink-0 animate-pop-in" />}
+                          {isWrong && <AlertTriangle className="h-4 w-4 text-red-400 shrink-0" />}
                         </div>
                       );
                     })}
                   </RadioGroup>
-                  {quizResult && quizResult.explanations[qIdx] && (
-                    <div className="bg-muted p-3 rounded-md text-sm mt-2">
-                      <span className="font-bold">Explanation:</span> {quizResult.explanations[qIdx]}
+
+                  {quizResult?.explanations[qIdx] && (
+                    <div
+                      className="rounded-xl p-3 text-xs leading-relaxed animate-slide-up"
+                      style={{ background: "rgba(249,115,22,0.07)", border: "1px solid rgba(249,115,22,0.15)" }}
+                    >
+                      <span className="font-black text-orange-400">Explanation: </span>
+                      <span className="text-white/55">{quizResult.explanations[qIdx]}</span>
                     </div>
                   )}
                 </div>
               ))}
-            </CardContent>
-            <CardFooter>
+            </div>
+
+            <div className="mt-8 flex gap-3">
               {!quizResult ? (
-                <Button onClick={handleQuizSubmit} disabled={submitQuiz.isPending} className="w-full">
+                <button
+                  onClick={handleQuizSubmit}
+                  disabled={submitQuiz.isPending}
+                  className="btn-glow w-full font-black text-white py-3 rounded-xl text-sm disabled:opacity-40"
+                >
                   {submitQuiz.isPending ? "Checking..." : "Submit Answers"}
-                </Button>
+                </button>
               ) : (
-                <Button onClick={() => setActiveTab("practice")} className="w-full" variant={quizResult.passed ? "default" : "secondary"}>
-                  {quizResult.passed ? "Proceed to Practice" : "Try Again Later"}
-                </Button>
+                <button
+                  onClick={() => setActiveTab("practice")}
+                  className="btn-glow w-full font-black text-white py-3 rounded-xl text-sm"
+                  style={!quizResult.passed ? { background: "rgba(255,255,255,0.08)", boxShadow: "none" } : {}}
+                >
+                  {quizResult.passed ? "→ Proceed to Practice" : "Try Again Later"}
+                </button>
               )}
-            </CardFooter>
-          </Card>
-        </TabsContent>
+            </div>
+          </GlassCard>
+        </div>
+      )}
 
-        <TabsContent value="practice" className="space-y-8 mt-0">
-          <Card className="border-primary">
-            <CardHeader className="bg-primary/5 pb-4">
-              <CardTitle className="text-lg flex items-center gap-2">
-                <PenTool className="h-5 w-5 text-primary" /> Practice Prompt
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="pt-4">
-              <p className="whitespace-pre-wrap">{lesson.practicePrompt}</p>
-            </CardContent>
-          </Card>
+      {/* PRACTICE TAB */}
+      {activeTab === "practice" && (
+        <div className="space-y-5 animate-slide-up">
+          {/* Prompt */}
+          <GlassCard className="p-5" style={{ border: "1px solid rgba(249,115,22,0.18)" }}>
+            <div className="flex items-center gap-2 mb-3">
+              <PenTool className="h-4 w-4 text-orange-400" />
+              <h3 className="font-black text-white text-sm">Practice Prompt</h3>
+            </div>
+            <p className="text-white/60 text-sm leading-relaxed whitespace-pre-wrap">{lesson.practicePrompt}</p>
+          </GlassCard>
 
-          <div className="space-y-4">
-            <Textarea 
-              className="min-h-[300px] font-mono text-sm resize-y" 
+          {/* Editor */}
+          <GlassCard className="p-5">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="font-black text-white text-sm">Your Copy</h3>
+              <span className="text-[11px] text-white/30 font-medium">
+                {copyText.split(/\s+/).filter(w => w.length > 0).length} words
+              </span>
+            </div>
+            <Textarea
+              className="min-h-[280px] font-mono text-sm resize-y bg-transparent border-white/10 text-white placeholder:text-white/20 focus-visible:border-orange-500/40 focus-visible:ring-0 rounded-xl"
               placeholder="Write your copy here..."
               value={copyText}
               onChange={e => setCopyText(e.target.value)}
               disabled={completed}
             />
-            
+
             {!completed ? (
-              <div className="flex gap-4">
-                <Button 
-                  variant="outline" 
-                  onClick={handleGetFeedback} 
+              <div className="flex gap-3 mt-4">
+                <button
+                  onClick={handleGetFeedback}
                   disabled={requestFeedback.isPending || !copyText.trim()}
-                  className="flex-1"
+                  className="flex-1 flex items-center justify-center gap-2 font-bold text-sm py-3 rounded-xl transition-all disabled:opacity-40"
+                  style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.7)" }}
                 >
-                  <Sparkles className="mr-2 h-4 w-4" /> Get AI Critique
-                </Button>
-                <Button 
-                  onClick={handleComplete} 
+                  {requestFeedback.isPending ? (
+                    <span className="animate-pulse">Analysing...</span>
+                  ) : (
+                    <><Sparkles className="w-4 h-4" /> Get AI Critique</>
+                  )}
+                </button>
+                <button
+                  onClick={handleComplete}
                   disabled={completeLesson.isPending || !copyText.trim()}
-                  className="flex-1 bg-primary hover:bg-primary/90"
+                  className="btn-glow flex-1 flex items-center justify-center gap-2 font-black text-white text-sm py-3 rounded-xl disabled:opacity-40"
                 >
-                  <Trophy className="mr-2 h-4 w-4" /> Complete Lesson
-                </Button>
+                  <Trophy className="w-4 h-4" />
+                  {completeLesson.isPending ? "Saving..." : "Complete Lesson"}
+                </button>
               </div>
             ) : (
-              <div className="flex gap-4">
-                <Button onClick={handleSaveToPortfolio} className="flex-1 bg-green-600 hover:bg-green-700 text-white">
-                  <Save className="mr-2 h-4 w-4" /> Save to Portfolio
-                </Button>
-                <Button variant="outline" onClick={() => setLocation("/learn")} className="flex-1">
+              <div className="flex gap-3 mt-4">
+                <button
+                  onClick={handleSaveToPortfolio}
+                  className="flex-1 flex items-center justify-center gap-2 font-bold text-sm py-3 rounded-xl"
+                  style={{ background: "rgba(34,197,94,0.15)", border: "1px solid rgba(34,197,94,0.25)", color: "#4ade80" }}
+                >
+                  <Save className="w-4 h-4" /> Save to Portfolio
+                </button>
+                <button
+                  onClick={() => setLocation("/learn")}
+                  className="flex-1 font-bold text-sm py-3 rounded-xl transition-all"
+                  style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.5)" }}
+                >
                   Back to Curriculum
-                </Button>
+                </button>
               </div>
             )}
-          </div>
+          </GlassCard>
 
+          {/* AI Feedback result */}
           {feedbackResult && (
-            <Card className="mt-8 border-primary/20 bg-primary/5">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Sparkles className="h-5 w-5 text-primary" /> AI Feedback
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="font-bold">Score</span>
-                  <span className="text-xl font-black text-primary">{feedbackResult.overallScore}/100</span>
+            <div className="space-y-4 animate-bounce-in">
+              <GlassCard className="p-5 relative overflow-hidden" style={{ border: "1px solid rgba(249,115,22,0.18)" }}>
+                <div className="absolute inset-0 opacity-30"
+                  style={{ background: "radial-gradient(ellipse at top right, rgba(249,115,22,0.2), transparent 60%)" }} />
+                <div className="relative flex items-center justify-between mb-3">
+                  <h3 className="font-black text-white text-sm flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-orange-400" /> AI Feedback
+                  </h3>
+                  <span
+                    className="text-2xl font-black"
+                    style={{ color: feedbackResult.overallScore >= 80 ? "#22c55e" : feedbackResult.overallScore >= 60 ? "#f59e0b" : "#f97316" }}
+                  >
+                    {feedbackResult.overallScore}/100
+                  </span>
                 </div>
-                <Progress value={feedbackResult.overallScore} className="h-2 mb-6" />
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <h4 className="font-bold text-green-600 dark:text-green-400">Strengths</h4>
-                    <ul className="text-sm space-y-1">
-                      {feedbackResult.strengths.map((s: string, i: number) => <li key={i}>• {s}</li>)}
-                    </ul>
-                  </div>
-                  <div className="space-y-2">
-                    <h4 className="font-bold text-destructive">Areas to Improve</h4>
-                    <ul className="text-sm space-y-1">
-                      {feedbackResult.weaknesses.map((w: string, i: number) => <li key={i}>• {w}</li>)}
-                    </ul>
-                  </div>
+                <div className="h-2 rounded-full overflow-hidden relative" style={{ background: "rgba(255,255,255,0.08)" }}>
+                  <div
+                    className="h-full rounded-full"
+                    style={{
+                      width: `${feedbackResult.overallScore}%`,
+                      background: feedbackResult.overallScore >= 80 ? "linear-gradient(90deg, #16a34a, #22c55e)"
+                        : feedbackResult.overallScore >= 60 ? "linear-gradient(90deg, #d97706, #f59e0b)"
+                        : "linear-gradient(90deg, #ea580c, #f97316)",
+                      boxShadow: "0 0 12px rgba(249,115,22,0.5)",
+                      transition: "width 1s cubic-bezier(0.34,1.56,0.64,1)",
+                    }}
+                  />
                 </div>
+              </GlassCard>
 
-                <div className="space-y-4 mt-4 pt-4 border-t">
-                  <h4 className="font-bold">Specific Notes</h4>
+              <div className="grid grid-cols-2 gap-4">
+                <GlassCard className="p-4" style={{ borderColor: "rgba(34,197,94,0.15)" }}>
+                  <h4 className="text-xs font-black text-green-400 mb-2">✓ Strengths</h4>
+                  <ul className="space-y-1.5">
+                    {feedbackResult.strengths.map((s: string, i: number) => (
+                      <li key={i} className="text-xs text-white/55 flex gap-1.5">
+                        <span className="text-green-400 shrink-0">+</span>{s}
+                      </li>
+                    ))}
+                  </ul>
+                </GlassCard>
+                <GlassCard className="p-4" style={{ borderColor: "rgba(239,68,68,0.15)" }}>
+                  <h4 className="text-xs font-black text-red-400 mb-2">✗ To Improve</h4>
+                  <ul className="space-y-1.5">
+                    {feedbackResult.weaknesses.map((w: string, i: number) => (
+                      <li key={i} className="text-xs text-white/55 flex gap-1.5">
+                        <span className="text-red-400 shrink-0">−</span>{w}
+                      </li>
+                    ))}
+                  </ul>
+                </GlassCard>
+              </div>
+
+              <GlassCard className="p-5">
+                <h4 className="font-black text-white text-sm mb-4">Specific Notes</h4>
+                <div className="space-y-4">
                   {feedbackResult.specificFeedback.map((fb: any, i: number) => (
-                    <div key={i} className="bg-background rounded p-3 text-sm border">
-                      <strong className="block mb-1 text-primary">{fb.aspect}</strong>
-                      <p>{fb.comment}</p>
-                      <p className="mt-2 text-muted-foreground italic">Try: {fb.improvement}</p>
+                    <div key={i} className="space-y-2 pb-4 last:pb-0" style={{ borderBottom: i < feedbackResult.specificFeedback.length - 1 ? "1px solid rgba(255,255,255,0.06)" : "none" }}>
+                      <span
+                        className="text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-lg inline-block"
+                        style={{ background: "rgba(249,115,22,0.1)", color: "#fb923c", border: "1px solid rgba(249,115,22,0.15)" }}
+                      >
+                        {fb.aspect}
+                      </span>
+                      <p className="text-xs text-white/55 leading-relaxed">{fb.comment}</p>
+                      <div className="rounded-xl p-3 text-xs" style={{ background: "rgba(249,115,22,0.07)", border: "1px solid rgba(249,115,22,0.15)" }}>
+                        <span className="font-black text-orange-400 block mb-1">Try: </span>
+                        <span className="text-white/55">{fb.improvement}</span>
+                      </div>
                     </div>
                   ))}
                 </div>
-              </CardContent>
-            </Card>
+              </GlassCard>
+            </div>
           )}
-        </TabsContent>
-      </Tabs>
+        </div>
+      )}
     </div>
   );
-}
-
-// Temporary Badge component since it might be needed for the CheckCircle2
-function Badge({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${className}`} {...props}>
-      {children}
-    </div>
-  )
 }
