@@ -1,11 +1,12 @@
-import { useListSkills, useGetActivityHistory } from "@workspace/api-client-react";
+import { useListSkills, useGetActivityHistory, useGetDashboardSummary } from "@workspace/api-client-react";
 import { RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Area, AreaChart } from "recharts";
 
 export default function Analytics() {
   const { data: skills, isLoading: isLoadingSkills } = useListSkills();
   const { data: history, isLoading: isLoadingHistory } = useGetActivityHistory({ days: 30 });
+  const { data: summary, isLoading: isLoadingSummary } = useGetDashboardSummary();
 
-  if (isLoadingSkills || isLoadingHistory) {
+  if (isLoadingSkills || isLoadingHistory || isLoadingSummary) {
     return (
       <div className="space-y-6">
         {[1, 2].map(i => (
@@ -25,10 +26,10 @@ export default function Analytics() {
       {/* Summary pills */}
       <div className="flex gap-3 flex-wrap animate-slide-up" style={{ animationDelay: "0.1s" }}>
         {[
-          { label: "Lessons Complete", value: "14", color: "#f97316" },
-          { label: "Total XP Earned", value: "2,640", color: "#fbbf24" },
-          { label: "Best Streak", value: "12 days", color: "#22c55e" },
-          { label: "Words Written", value: "4,820", color: "#818cf8" },
+          { label: "Lessons Complete", value: String(summary?.totalLessonsCompleted ?? 0), color: "#f97316" },
+          { label: "Total XP Earned", value: (summary?.totalXp ?? 0).toLocaleString(), color: "#fbbf24" },
+          { label: "Best Streak", value: `${summary?.longestStreak ?? 0} days`, color: "#22c55e" },
+          { label: "Words Written", value: (summary?.totalWordsWritten ?? 0).toLocaleString(), color: "#818cf8" },
         ].map((p) => (
           <div
             key={p.label}

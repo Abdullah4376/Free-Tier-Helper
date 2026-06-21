@@ -7,6 +7,14 @@ import { Label } from "@/components/ui/label";
 import { Loader2, Send, RefreshCw, Trophy, Target, FileText, Zap } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
+function getErrorMessage(error: unknown, fallback: string) {
+  if (error && typeof error === "object" && "message" in error) {
+    const message = (error as { message?: string }).message;
+    if (message) return message;
+  }
+  return fallback;
+}
+
 function GlassCard({ children, className = "", style = {} }: { children: React.ReactNode; className?: string; style?: React.CSSProperties }) {
   return (
     <div className={`glass-card rounded-2xl ${className}`} style={style}>
@@ -27,7 +35,14 @@ export default function Sparring() {
   const handleStart = () => {
     startSparring.mutate(
       { data: { format, difficulty, niche: null } },
-      { onSuccess: () => { setCopyText(""); getFeedback.reset(); } }
+      {
+        onSuccess: () => { setCopyText(""); getFeedback.reset(); },
+        onError: (err) => toast({
+          title: "Could not generate brief",
+          description: getErrorMessage(err, "Check that GROQ_API_KEY is configured."),
+          variant: "destructive",
+        }),
+      }
     );
   };
 
@@ -35,7 +50,14 @@ export default function Sparring() {
     if (!copyText.trim() || !startSparring.data) return;
     getFeedback.mutate(
       { data: { briefId: startSparring.data.id, brief: startSparring.data, copy: copyText } },
-      { onSuccess: () => toast({ title: "Feedback ready! Review your results." }) }
+      {
+        onSuccess: () => toast({ title: "Feedback ready! Review your results." }),
+        onError: (err) => toast({
+          title: "Feedback failed",
+          description: getErrorMessage(err, "Could not analyze your copy."),
+          variant: "destructive",
+        }),
+      }
     );
   };
 

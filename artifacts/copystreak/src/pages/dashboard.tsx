@@ -293,7 +293,7 @@ export default function Dashboard() {
                     className="text-[11px] font-bold px-2.5 py-1 rounded-full"
                     style={{ background: "rgba(249,115,22,0.2)", color: "#fb923c", border: "1px solid rgba(249,115,22,0.2)" }}
                   >
-                    +50 XP
+                    +{summary.nextLesson.xpReward} XP
                   </span>
                   <span
                     className="ml-auto font-black text-white text-xs px-4 py-2 rounded-xl"

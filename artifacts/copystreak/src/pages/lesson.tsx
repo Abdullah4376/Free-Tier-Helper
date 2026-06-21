@@ -3,6 +3,8 @@ import { useParams, useLocation } from "wouter";
 import {
   useGetLesson,
   getGetLessonQueryKey,
+  getGetCurriculumQueryKey,
+  getGetDashboardSummaryQueryKey,
   useCompleteLesson,
   useSubmitQuiz,
   useRequestFeedback,
@@ -17,6 +19,14 @@ import {
   Sparkles, Save, Trophy, AlertTriangle, Star
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
+
+function getErrorMessage(error: unknown, fallback: string) {
+  if (error && typeof error === "object" && "message" in error) {
+    const message = (error as { message?: string }).message;
+    if (message) return message;
+  }
+  return fallback;
+}
 
 function toEmbedUrl(url: string): string {
   try {
@@ -147,7 +157,12 @@ export default function LessonDetail() {
       onSuccess: (res) => {
         setFeedbackResult(res);
         toast({ title: "Feedback ready!" });
-      }
+      },
+      onError: (err) => toast({
+        title: "AI feedback failed",
+        description: getErrorMessage(err, "Check that GROQ_API_KEY is configured."),
+        variant: "destructive",
+      }),
     });
   };
 
@@ -163,6 +178,8 @@ export default function LessonDetail() {
       onSuccess: (res) => {
         setCompleted(true);
         queryClient.invalidateQueries({ queryKey: getGetLessonQueryKey(id) });
+        queryClient.invalidateQueries({ queryKey: getGetCurriculumQueryKey() });
+        queryClient.invalidateQueries({ queryKey: getGetDashboardSummaryQueryKey() });
         setCelebration({ xp: res.xpAwarded, levelUp: !!res.leveledUp });
         setTimeout(() => setCelebration(null), 2500);
       }

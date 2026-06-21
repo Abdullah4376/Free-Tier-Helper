@@ -5,6 +5,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CheckCircle, AlertTriangle, Lightbulb, Sparkles, Loader2 } from "lucide-react";
 
+function getErrorMessage(error: unknown, fallback: string) {
+  if (error && typeof error === "object" && "message" in error) {
+    const message = (error as { message?: string }).message;
+    if (message) return message;
+  }
+  return fallback;
+}
+
 export default function Feedback() {
   const [copy, setCopy] = useState("");
   const [context, setContext] = useState("");
@@ -99,6 +107,15 @@ export default function Feedback() {
 
         {/* Result panel */}
         <div className="space-y-5">
+          {requestFeedback.isError && (
+            <div
+              className="glass-card rounded-2xl p-4 text-sm animate-bounce-in"
+              style={{ border: "1px solid rgba(239,68,68,0.25)", color: "#f87171" }}
+            >
+              {getErrorMessage(requestFeedback.error, "Failed to get AI feedback. Make sure GROQ_API_KEY is set in your environment.")}
+            </div>
+          )}
+
           {requestFeedback.isPending && (
             <div
               className="glass-card rounded-2xl h-[500px] flex flex-col items-center justify-center gap-5 animate-bounce-in"

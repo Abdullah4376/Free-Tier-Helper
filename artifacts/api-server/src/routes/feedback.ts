@@ -1,13 +1,30 @@
 import { Router } from "express";
 import Groq from "groq-sdk";
+import { randomUUID } from "crypto";
+import { logger } from "../lib/logger";
 
 const router = Router();
 
-const groq = new Groq({
-  apiKey: process.env.GROQ_API_KEY,
-});
+function getGroqClient() {
+  const apiKey = process.env.GROQ_API_KEY;
+  if (!apiKey) return null;
+  return new Groq({ apiKey });
+}
 
 const MODEL = "llama-3.3-70b-versatile";
+
+function aiNotConfigured(res: import("express").Response) {
+  res.status(503).json({
+    error: "AI feedback is not configured. Add GROQ_API_KEY to your environment secrets.",
+  });
+}
+
+function aiError(res: import("express").Response, err: unknown, context: string) {
+  logger.error({ err }, context);
+  const message =
+    err instanceof Error ? err.message : "Failed to get AI feedback";
+  res.status(500).json({ error: message });
+}
 
 const CRITIQUE_SYSTEM_PROMPT = `You are an expert copywriting coach. Your role is to analyze and critique copy — NEVER to write copy for the student.
 
@@ -41,6 +58,12 @@ Return a JSON object with this exact structure:
 }`;
 
 router.post("/feedback", async (req, res) => {
+  const groq = getGroqClient();
+  if (!groq) {
+    aiNotConfigured(res);
+    return;
+  }
+
   const { copy, promptContext, skillFocus, lessonId } = req.body;
 
   if (!copy || copy.trim().length < 10) {
@@ -88,7 +111,7 @@ Respond with ONLY valid JSON matching the specified structure.`;
       wordCount,
     });
   } catch (err) {
-    res.status(500).json({ error: "Failed to get AI feedback" });
+    aiError(res, err, "Failed to get AI feedback");
   }
 });
 
@@ -111,6 +134,12 @@ Return a JSON object with this exact structure:
 Respond with ONLY valid JSON.`;
 
 router.post("/sparring", async (req, res) => {
+  const groq = getGroqClient();
+  if (!groq) {
+    aiNotConfigured(res);
+    return;
+  }
+
   const { niche, format, difficulty } = req.body;
 
   const userMessage = `Create a ${difficulty} difficulty client brief for ${format} copy${niche ? ` in the ${niche} niche` : ""}. Make it realistic and challenging for a copywriter to write.`;
@@ -128,9 +157,14 @@ router.post("/sparring", async (req, res) => {
 
     const raw = completion.choices[0].message.content ?? "{}";
     const parsed = JSON.parse(raw);
-    res.json(parsed);
+    res.json({
+      ...parsed,
+      id: parsed.id || randomUUID(),
+      constraints: parsed.constraints ?? [],
+      keyMessages: parsed.keyMessages ?? [],
+    });
   } catch (err) {
-    res.status(500).json({ error: "Failed to generate brief" });
+    aiError(res, err, "Failed to generate sparring brief");
   }
 });
 
@@ -159,6 +193,12 @@ Return a JSON object with this exact structure:
 Respond with ONLY valid JSON.`;
 
 router.post("/sparring/feedback", async (req, res) => {
+  const groq = getGroqClient();
+  if (!groq) {
+    aiNotConfigured(res);
+    return;
+  }
+
   const { copy, brief } = req.body;
 
   if (!copy || copy.trim().length < 10) {
@@ -166,19 +206,26 @@ router.post("/sparring/feedback", async (req, res) => {
     return;
   }
 
+  if (!brief?.clientName || !brief?.product) {
+    res.status(400).json({ error: "A valid client brief is required" });
+    return;
+  }
+
   const wordCount = copy.trim().split(/\s+/).length;
+  const constraints = Array.isArray(brief.constraints) ? brief.constraints : [];
+  const keyMessages = Array.isArray(brief.keyMessages) ? brief.keyMessages : [];
 
   const userMessage = `Evaluate this copy against the following client brief:
 
 BRIEF:
-Client: ${brief.clientName} (${brief.industry})
+Client: ${brief.clientName} (${brief.industry ?? "Unknown industry"})
 Product: ${brief.product}
-Target Audience: ${brief.targetAudience}
-Goal: ${brief.goal}
-Format: ${brief.format}
-Constraints: ${brief.constraints.join("; ")}
-Tone: ${brief.toneGuidelines}
-Key Messages: ${brief.keyMessages.join("; ")}
+Target Audience: ${brief.targetAudience ?? "Not specified"}
+Goal: ${brief.goal ?? "Not specified"}
+Format: ${brief.format ?? "Not specified"}
+Constraints: ${constraints.join("; ") || "None specified"}
+Tone: ${brief.toneGuidelines ?? "Not specified"}
+Key Messages: ${keyMessages.join("; ") || "None specified"}
 
 SUBMITTED COPY:
 ${copy}
@@ -209,7 +256,7 @@ Respond with ONLY valid JSON matching the specified structure.`;
       wordCount,
     });
   } catch (err) {
-    res.status(500).json({ error: "Failed to get sparring feedback" });
+    aiError(res, err, "Failed to get sparring feedback");
   }
 });
 

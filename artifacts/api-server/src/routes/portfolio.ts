@@ -1,12 +1,12 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { portfolioItemsTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 
 const router = Router();
 
 router.get("/portfolio", async (_req, res) => {
-  const items = await db.select().from(portfolioItemsTable).orderBy(portfolioItemsTable.createdAt);
+  const items = await db.select().from(portfolioItemsTable).orderBy(desc(portfolioItemsTable.createdAt));
   res.json(items.map((item) => ({ ...item, tags: item.tags ?? [] })));
 });
 

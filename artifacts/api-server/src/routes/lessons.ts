@@ -70,8 +70,27 @@ router.post("/lessons/:id/complete", async (req, res) => {
 
   const { wordCount = 0, quizScore } = req.body;
 
-  // Mark lesson complete
+  const progressRows = await db.select().from(userProgressTable).limit(1);
+  let userProgress = progressRows[0];
+  if (!userProgress) {
+    [userProgress] = await db.insert(userProgressTable).values({}).returning();
+  }
+
   const existing = await db.select().from(lessonProgressTable).where(eq(lessonProgressTable.lessonId, lesson.id));
+  if (existing.length > 0 && existing[0].isCompleted) {
+    res.json({
+      xpAwarded: 0,
+      newTotalXp: userProgress.totalXp,
+      leveledUp: false,
+      newLevel: null,
+      newLevelName: null,
+      streakUpdated: false,
+      newStreak: userProgress.currentStreak,
+    });
+    return;
+  }
+
+  // Mark lesson complete
   if (existing.length === 0) {
     await db.insert(lessonProgressTable).values({
       lessonId: lesson.id,
@@ -84,13 +103,6 @@ router.post("/lessons/:id/complete", async (req, res) => {
     await db.update(lessonProgressTable)
       .set({ isCompleted: true, completedAt: new Date(), quizScore: quizScore ?? null, wordsWritten: wordCount })
       .where(eq(lessonProgressTable.lessonId, lesson.id));
-  }
-
-  // Update user progress
-  const progressRows = await db.select().from(userProgressTable).limit(1);
-  let userProgress = progressRows[0];
-  if (!userProgress) {
-    [userProgress] = await db.insert(userProgressTable).values({}).returning();
   }
 
   const xpAwarded = lesson.xpReward;
